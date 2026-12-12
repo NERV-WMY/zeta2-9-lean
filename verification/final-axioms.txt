@@ -1,0 +1,5 @@
+Verified 173 Lean sources and 3 pin files.
+'DyadicNine.zetaTwoNine_irrational' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DyadicNine.zetaTwoNine_not_mem_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DyadicNine.irrational_of_interpolation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DyadicNine.irrational_bernoulli_limit' depends on axioms: [propext, Classical.choice, Quot.sound]

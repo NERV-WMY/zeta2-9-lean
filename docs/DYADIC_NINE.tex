@@ -1,0 +1,1929 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=26mm,top=25mm,bottom=26mm,headheight=15pt,headsep=10mm,footskip=13mm]{geometry}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype,graphicx,booktabs,xcolor,fancyhdr,enumitem}
+\usepackage[explicit]{titlesec}
+\definecolor{ink}{HTML}{17314B}
+\definecolor{accent}{HTML}{006C71}
+\definecolor{subtle}{HTML}{496377}
+\usepackage[unicode,colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,
+  pdftitle={An eleven-evaluation determinant for the dyadic zeta value at nine},
+  pdfauthor={WMY's research note},pdfsubject={Individual irrationality on the trivial Kubota--Leopoldt branch}]{hyperref}
+\graphicspath{{figures/}}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{1.8pt plus .3pt}
+\setlist{topsep=4pt,itemsep=1pt,parsep=0pt}
+\setlength{\emergencystretch}{1.3em}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\allowdisplaybreaks[2]
+\numberwithin{equation}{section}
+\newtheoremstyle{local}{6pt}{6pt}{\itshape}{}{\bfseries\color{ink}}{.}{.45em}{}
+\theoremstyle{local}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}{Lemma}[section]
+\newtheorem{prop}[lem]{Proposition}
+\theoremstyle{definition}
+\newtheorem*{example}{Example}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\C}{\mathbb C}
+\newcommand{\HH}{\mathfrak H}
+\newcommand{\M}{\mathcal M}
+\newcommand{\D}{\mathcal D}
+\newcommand{\F}{\mathcal F}
+\newcommand{\E}{\mathcal E}
+\newcommand{\K}{\mathcal K}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\SL}{\operatorname{SL}}
+\newcommand{\PSL}{\operatorname{PSL}}
+\newcommand{\lcm}{\operatorname{lcm}}
+\newcommand{\segm}[1]{\textsf{\bfseries\color{ink}#1.}\ }
+\newcommand{\eps}{\varepsilon}
+\newcommand{\runningsection}{\textsf{\small\color{subtle}Number theory}}
+\titleformat{\section}{\large\bfseries\color{ink}}{\color{accent}\thesection}{.7em}{#1}
+\titleformat{\subsection}{\normalsize\bfseries\color{ink}}{\thesubsection}{.65em}{#1}
+\titlespacing*{\section}{0pt}{13pt plus 4pt minus 2pt}{5pt}
+\titlespacing*{\subsection}{0pt}{8pt plus 3pt minus 2pt}{3pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\textsf{\small\color{ink}The dyadic zeta value at nine}}
+\fancyhead[R]{\runningsection}
+\fancyfoot[L]{\textsf{\small\color{subtle}12 December 2026}}
+\fancyfoot[R]{\textsf{\small\color{accent}\thepage}}
+\renewcommand{\headrulewidth}{.3pt}
+\fancypagestyle{first}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+  \fancyfoot[L]{\textsf{\small\color{subtle}12 December 2026}}\fancyfoot[R]{\textsf{\small\color{accent}\thepage}}}
+\begin{document}
+\thispagestyle{first}
+\noindent{\sffamily\small\bfseries\color{accent}NUMBER THEORY\hfill 12 DECEMBER 2026}\par
+\vspace{5pt}
+\noindent{\color{accent}\rule{\linewidth}{.8pt}}\par
+\vspace{10pt}
+\noindent{\fontsize{24pt}{27pt}\selectfont\bfseries\color{ink}
+An eleven-evaluation determinant for the\\[1pt]
+dyadic zeta value at nine\par}
+\vspace{8pt}
+\noindent{\sffamily\small\color{subtle}WMY's research note \enspace$\cdot$\enspace \hyperref[app:lean]{Lean proof in Appendix B}}\par
+\vspace{11pt}
+\noindent\segm{Abstract}
+We give a proof of individual irrationality for the trivial-branch value
+$L_2(9,\mathbf 1)$. A trace on the modular $j$-line makes two cusp
+expansions draw on a single Taylor series at the dyadic place. At odd
+primes we reserve coefficient rows for all nine homogeneous solutions of
+a differential equation. After subtraction of the covered terms, the two
+cusps sometimes require the same row in the same grade. Alternation then
+improves the denominator estimate. The ordinary absolute value is bounded
+on four modular circles. The final numerical comparison uses rational
+arithmetic, elementary radical bounds and a logarithmic average over
+the polynomial degree.
+
+\section{Statement and proof plan}\label{sec:plan}
+We write $v_p(p)=1$, $v_p(0)=+\infty$ and $|u|_p=p^{-v_p(u)}$.
+All unmarked logarithms are natural. The trivial Kubota--Leopoldt
+branch here is specified by continuity on $(1+2\Z_2)\setminus\{1\}$ and
+\[
+ L_2(1-k,\mathbf 1)=-(1-2^{k-1})B_k/k
+                 \qquad (k\ge2\ \text{even}),
+ \qquad \frac{t}{e^t-1}=\sum_{n\ge0} B_n\frac{t^n}{n!}.
+\]
+\begin{thm}\label{thm:main}
+The element $\zeta_2(9)=L_2(9,\mathbf 1)$ of $\Q_2$ does not
+belong to the image of $\Q$.
+\end{thm}
+Our conclusion concerns the individual dyadic value. It gives no
+irrationality assertion about the ordinary real series $\zeta(9)$.
+
+Put $c=L_2(9,\mathbf 1)/2$. Suppose $c\in\Q$. In
+\S\ref{sec:rows} we construct a nonzero rational determinant
+$\D_d$ for every integer $d\ge16$. We will prove
+\begin{align}
+ \liminf_{d\to\infty} d^{-2} v_2(\D_d)&\ge 3578/25 ,
+      \label{eq:plan-two}\\
+ \liminf_{d\to\infty} d^{-2}
+      \sum_{p\ {\rm odd}}-v_p(\D_d)\log p&\le
+          166887477/2766400 <60.33 ,
+      \label{eq:plan-odd}\\
+ \limsup_{d\to\infty} d^{-2}\log|\D_d|&<38.68 .
+      \label{eq:plan-arch}
+\end{align}
+Here and below sums over $p$ run over primes. For each $\eta>0$
+there are arbitrarily large $d$ for which the left-hand sequence in
+\eqref{eq:plan-odd} is at most $166887477/2766400+\eta$.
+Choose $\eta$ small enough to keep this below $60.33$. Along those
+degrees \eqref{eq:plan-two} and the product formula give a lower
+limit for $d^{-2}\log|\D_d|$ of at least
+$(3578/25)\log 2-60.33>38.85$, contradicting \eqref{eq:plan-arch}.
+
+The modular starting point is the use of a $p$-adic Eisenstein constant
+as in Calegari \cite{Calegari} and Calegari--Dimitrov--Tang
+\cite[\S5]{CDT}. The derivative filtration and the local cancellation
+argument are inspired by Hippel\"ainen \cite[Appendix F]{Hipp}.
+We derive all the estimates used here for our own rows and columns.
+Appendix~\ref{app:modular} supplies the classical modular facts.
+The proof does not assume an irrationality claim at another weight.
+
+
+\section{The modular equation}\label{sec:modular}
+
+For $\tau\in\HH$ put $q=e^{2\pi i\tau}$, $\theta=q\,\dd/\dd q$.
+We use the normalized Eisenstein series $E_k$, $k\ge4$ even, and
+$\Delta=q\prod_{n\ge1}(1-q^n)^{24}$. Put
+\[
+ x=\frac{\Delta(2\tau)}{\Delta(\tau)}
+  =q\prod_{n\ge1}(1+q^n)^{24},\qquad
+ B=\theta\log x,\qquad D=x\frac{\dd}{\dd x}.
+\]
+In particular $\theta=BD$ and both $x(q)$ and its inverse $q(x)$ are
+integral with initial coefficient one. We take $j=E_4^3/\Delta$.
+The two coarse curves $X_0(2)$ and $X(1)$ have coordinates $x$ and $j$,
+respectively. The Fricke substitution $W\tau=-1/(2\tau)$ gives
+\[
+ x(W\tau)=x^\vee:=\frac1{4096x},\qquad
+ B(W\tau)=-2\tau^2 B(\tau),\qquad j(W\tau)=j(2\tau).
+\]
+The first formula follows from the weight of $\Delta$, the second by
+differentiation. Comparing principal parts at the cusps and then the
+constant at $x=0$ gives
+\begin{align}
+ j=Z(x)&=\frac{(1+256x)^3}{x},&
+ j-1728&=\frac{(1+64x)(512x-1)^2}{x}, \label{eq:coord}\\
+ DZ&=\frac{(512x-1)(1+256x)^2}{x},&
+ \theta j&=(DZ) B=:M_0 . \notag
+\end{align}
+Indeed $Z(x(q))=q^{-1}+744+O(q)$, and
+$Z(x^\vee)=x^{-2}+48x^{-1}+768+4096x=q^{-2}+O(1)$.
+The triple and double roots in \eqref{eq:coord} lie at ordinary points
+of $X_0(2)$, since the stabilizers on $X(1)$ at $0,1728$ have orders
+three and two. The remaining simple root $x=-1/64$ over $1728$
+is elliptic of index two. The weight-two form $B$ has exactly a
+simple zero there in the upper half-plane coordinate, since $x$ is
+a coordinate downstairs. It is nonzero at the cusps in their own
+weight-two frames.
+
+Our variables and derivations on the full modular curve are
+\[
+ T=j(j-1728),\qquad \partial=\frac{\dd}{\dd j},\qquad
+ \delta=T\partial=\frac{T}{M_0}\theta
+   =\frac{(1+256x)(1+64x)(512x-1)}{x}D.
+\]
+Write
+\begin{equation}\label{eq:germs}
+ G(q)=\sum_{\substack{m\ge1\\m\ {\rm odd}}}\frac{q^m}{m^9(1-q^m)},
+ \quad K=c+G,\quad H=B^4K,\quad
+ Y=(DZ)^4H=M_0^4 K,\quad U_i=\delta^iY.
+\end{equation}
+When $H$ is a series in $x$ we use $q=q(x)$. At the first cusp these
+definitions make sense formally in characteristic zero. The ordinary
+series in $q$ for $G$ and any fixed number of its Euler derivatives
+converge normally on compact subsets of the open unit disc by
+$\sum_{m,l\ge1}(ml)^a r^{ml}<\infty$ for $0<r<1$ and fixed $a$.
+
+\subsection{Projective equations}
+For either $t=j$ or $t=\log x$ put $A=\theta t$ and use primes for
+$\dd/\dd t$ locally. Since $\tau'=(2\pi i A)^{-1}$, the functions
+$\sqrt A,\tau\sqrt A$ solve $y''=P_t y$ with
+\[
+ P_t=-\tfrac12\{\tau,t\},\qquad
+ \{\tau,t\}=\frac{\tau'''}{\tau'}-\frac32\left(\frac{\tau''}{\tau'}\right)^2.
+\]
+This follows by differentiating, and their Wronskian is $1/(2\pi i)$.
+The Schwarzian is unchanged by fractional linear transformations of
+$\tau$, as is seen by substituting the transformed logarithmic derivative
+$\tau''/\tau'-2c'\tau'/(c'\tau+d')$ for a bottom row $(c',d')$.
+Thus $P_t$ is single valued. Different branches of $\log x$ only
+translate $t$.
+For $t=j$ a branch of index $e$ gives a pole of order at most two
+with coefficient $-(1-1/e^2)/4$ by inserting the local power $1/e$.
+The logarithmic cusp gives $-1/(4j^2)+O(j^{-3})$. Partial fractions give
+\begin{equation}\label{eq:potential}
+ P_j=P=-\frac{2}{9j^2}-\frac{3}{16(j-1728)^2}
+                    +\frac{23}{144j(j-1728)} .
+\end{equation}
+For $t=\log x$ the potential vanishes at each cusp, since up to a
+fractional linear change the inverse is linear in $\log x$ plus a
+series in $x$ or $1/x$ there. The only pole allowed is double at
+$-1/64$. Since $\sqrt B=1+12x+O(x^2)$ we get
+$P_{\log x}=12x/(1+64x)^2$.
+
+Let $L_j,L_x$ denote the monic symmetric eighth powers in the
+derivations $\partial,D$ respectively. A direct construction starts
+from $V_h=y^{8-h}(y')^h$, $0\le h\le8$, with
+\[
+ V_h'=(8-h)V_{h+1}+hP_t V_{h-1}
+\]
+and zero at the omitted indices. Eliminate $V_1,\ldots,V_8$
+successively and multiply $V_8'-8P_t V_7=0$ by $8!$.
+This gives a monic order-nine equation. Its coefficient of the
+$i$-th derivative, $i<9$, is a differential polynomial in $P_t$,
+homogeneous of weight $9-i$ if $P_t^{(a)}$ has weight $2+a$.
+Indeed in $V_h$ the coefficient of $V_0^{(i)}$ has weight $h-i$
+by induction. In particular $L_x$ specializes to $D^9$ at both cusps.
+
+By varying $y=\sqrt A(a+b\tau)$ we obtain all nine solutions
+$A^4\tau^h$, $0\le h\le8$. They have nonzero Wronskian at any
+ordinary point. Comparing leading terms and solution spaces gives
+\begin{align}
+ L_j(M_0^4 S)&=M_0^{-5}\theta^9S,&
+ L_x(B^4 S)&=B^{-5}\theta^9S,\label{eq:covar}\\
+ L_x((DZ)^{-4}V(Z))&=(DZ)^5(L_jV)(Z).&&\notag
+\end{align}
+Although the local solutions used branches, these identities involve
+only integer powers.
+
+\subsection{The two forcings}
+The Lambert coefficients give
+$\theta^9G=(E_{10}(2\tau)-E_{10}(\tau))/264$. Indeed summing first over
+odd $m$ after differentiating gives
+$\sum_{l\ge1}l^9(q^l/(1-q^l)-q^{2l}/(1-q^{2l}))$.
+The ratio of this weight-ten form to $B^5$ has at most a double
+pole in $x$ at $-1/64$, since its order upstairs is at worst $-5$.
+It has initial term $x$ at zero, and value
+$(2^{10}-1)/(264\cdot2^5)=31/256$ at infinity by the Fricke substitution.
+It has no other poles. The three data give
+\begin{equation}\label{eq:forcing}
+ L_xH=R=\frac{x(1+496x)}{(1+64x)^2},\qquad
+ L_jY=f=\frac{R}{(DZ)^5}.
+\end{equation}
+The potential for $D$ is invariant under $x\mapsto x^\vee$, which
+reverses $D$. Hence conjugating $L_x$ by this substitution gives
+$-L_x$ by the homogeneous solutions and the leading term. Define
+\begin{equation}\label{eq:forcing-minus}
+ Y_-=\frac{(DZ)^4}{16}H(x^\vee),\qquad
+ L_jY_-=\frac{31}{4096j^3(j-1728)^2}-2f .
+\end{equation}
+For the latter identity use \eqref{eq:covar} and
+\[
+ 2R-R(x^\vee)/16=
+ \frac{31(512x-1)(1+256x)}{4096(1+64x)^2}.
+\]
+The series for $Y_-$ is formal at $x=\infty$. No complex continuation
+between these expansions is assumed.
+
+
+\section{Continuation at two and a common trace}\label{sec:trace}
+In this section use the actual dyadic constant $c$, without any
+rationality assumption. For an integer $i\ge0$ put
+$\Lambda_i=\lfloor9\log_2(i+2)\rfloor$.
+
+\subsection{Interpolation on the unit disc}
+For clarity the identity of the branch follows from
+\[
+ \sum_{h=0}^n\binom nh2^h B_h=(2-2^n)B_n,
+\]
+by comparing exponential generating series
+$e^t\,2t/(e^{2t}-1)=2t/(e^t-1)-2t/(e^{2t}-1)$.
+Moving the term $h=n$ to the right leaves the factor $2-2^{n+1}$
+of valuation one for $n\ge1$. Induction gives $v_2(B_h)\ge-1$.
+For $s\in 1+2\Z_2$, $s\ne1$, it follows that
+\begin{equation}\label{eq:branch}
+ L_2(s,\mathbf 1)=
+  \frac1{2(s-1)}\sum_{h\ge0}\binom{1-s}{h}2^hB_h .
+\end{equation}
+The binomial coefficients are continuous and integral on $\Z_2$ by density
+of nonnegative integers, so the numerator series converges uniformly.
+The interpolation rule holds at the dense set of points $1-k$ with
+positive even $k$. At $s=9$ the first two summands are 1 and 8,
+and all later summands are even. Hence $v_2(c)=-5$.
+
+Define $b_i,g_i$ by
+\[
+ \frac{H(x)}{(1+64x)^2}=\sum_{i\ge0}b_i x^i,\qquad
+ s=256x,\qquad g(s)=\sum_{i\ge0}g_i s^i,\quad g_i=256^{-i}b_i .
+\]
+We first prove $v_2(b_i)\to+\infty$. For $k=2^a-8\ge4$ take
+\begin{align*}
+ T_k&=-\frac{B_k}{2k}\big(E_k(\tau)-2^{k-1}E_k(2\tau)\big)\\
+    &=-\frac{(1-2^{k-1})B_k}{2k}
+       +\sum_{\substack{m\ge1\\m\ {\rm odd}}}m^{k-1}\frac{q^m}{1-q^m}.
+\end{align*}
+The constants tend to $c$ as $a\to\infty$ by \eqref{eq:branch}.
+The positive coefficients converge to those of $G$ uniformly in the
+dyadic coefficient norm, since $m^{2^a}\equiv1\bmod 2^{a+2}$ for odd
+$m$ by repeated squaring. Also $B\in1+8q\Z[[q]]$ by its product formula,
+so $B^{-k/2}=B^4(B^{-1})^{2^{a-1}}\to B^4$ uniformly in that norm.
+Products preserve these limits by the ultrametric coefficient bound.
+Composition with $q(x)$ and division by $(1+64x)^2$ have norm at most one.
+
+Each quotient $T_k/B^{k/2}$ is a modular function of level two,
+regular at both cusps and with only possible finite pole $-1/64$.
+Indeed $T_k$ is holomorphic in the two cusp frames by the transformation
+of $E_k$, and $B$ is nonzero there. Hence
+$T_k B^{-k/2}/(1+64x)^2$ is a polynomial in $x$ divided by a power of
+$1+64x$, with rational coefficients by its cusp expansion. For fixed $k$
+the Taylor coefficients tend to zero dyadically. Uniform coefficient
+limits preserve that property, proving the claim about $b_i$.
+
+\subsection{The two branches}
+Put $r^2=q$ and
+$\lambda_\pm=1/(4096 x(\pm r))$. The three roots of $Z(\lambda)=j(q)$
+are $x(q),\lambda_+,\lambda_-$ by $j(W\tau)=j(2\tau)$, using also
+$\tau/2$ and $(\tau+1)/2$. Their respective leading terms are
+$q,2^{-12}r^{-1},-2^{-12}r^{-1}$. The cubic gives
+\[
+ \lambda_++\lambda_-=-3/256-x,\qquad
+ \lambda_+\lambda_-=-1/(256^3x).
+\]
+Thus $x(\pm r)$ have sum $48x+4096x^2$ and product $-x$.
+Equivalently they are $u(1+u)/16$ for the two roots of $u^2=s(1+u)$,
+as is checked by sum and product. Logarithmic differentiation gives
+\[
+ \frac{B(q)}{B(\pm r)}=\frac{2+u}{2(1+2u)},\qquad
+ 1+64x(\pm r)=(1+2u)^2,\qquad 1+64x=\frac{(1+u/2)^2}{1+u}.
+\]
+The positive coefficients of $K$ at $2n$ and at $n$ agree by the odd
+divisor sums. Hence $K(q)=(K(r)+K(-r))/2$, and substitution yields
+\begin{equation}\label{eq:trace2}
+ g(s)=\frac12\sum_{u^2=s(1+u)}(1+u)^2g(16u(1+u)).
+\end{equation}
+This equality is formal at first. Put $w=u/\sqrt{1+u}$ with initial
+coefficient one. Averaging selects even powers of $w$. Using
+$\dd w/w=(1+u/2)\dd u/(u(1+u))$ to extract $[w^{2i}]$ gives
+\begin{equation}\label{eq:tails}
+ b_i=\sum_{j'=0}^{2i}2^{8i-4j'} t_{ij'} b_{j'},\qquad
+ t_{ij'}=[u^{2i-j'}](1+u)^{i+j'+1}(1+u/2).
+\end{equation}
+The formal change of residue follows on Laurent monomials by taking
+a derivative except at exponent $-1$, where it follows by the initial
+term. A supported index satisfies $i\le2j'+2$. At $j'=2i$ the multiplier
+of $b_{j'}$ is 1, and at every smaller index its valuation is at least 3.
+
+\begin{lem}\label{lem:tail}
+For all $i\ge0$ one has
+$v_2(b_i)\ge12i+4-\Lambda_i$ and $v_2(g_i)\ge4i+4-\Lambda_i$.
+Consequently $H$ is analytic for $|x|_2<4096$ and $g$ for $|s|_2<16$.
+\end{lem}
+\begin{proof}
+Use induction, starting with $v_2(b_0)=-5$. For $i\ge1$ with nonzero
+tail choose the last $n\ge i$ attaining the minimum valuation in that
+tail. Such $n$ exists by the unit-disc estimate. In \eqref{eq:tails} at
+$n$ every summand with $j'\ge i$ has strictly larger valuation, including
+$j'=2n>n$. Some supported $j'<i$ must therefore satisfy
+\[
+ v_2(b_i)\ge v_2(b_n)\ge8n-4j'-1+v_2(b_{j'})
+      \ge8n+3+8j'-9\log_2(j'+2).
+\]
+For $n\ge2$ the expression increases in $j'\ge0$, so we can insert
+$(n-2)/2$ to get $12n+4-9\log_2(n+2)$, increasing in $n$.
+Rounding up gives the result. For $n=1$ the lower bound at $j'=0$
+is 2, which suffices since $3^9\ge2^{14}$. A zero tail is immediate.
+The remaining conclusions follow by scaling the coefficients.
+\end{proof}
+
+In fact at $n=2^a-2$ for $a\ge1$ the order of $b_n$ equals
+$12n+4-9a$. The base is $n=0$. For $a\ge2$ the first supported
+index $j_0=2^{a-1}-2$ has $t_{nj_0}=1/2$. Its contribution has
+the indicated order by induction. Every later contribution has
+strictly higher order since $\Lambda_{j'+1}-\Lambda_{j'}\le6$,
+using $(3/2)^9<2^6$.
+This proves sharpness on a subsequence, though only the lower bound
+is needed.
+
+\subsection{The cubic trace}
+Equation \eqref{eq:trace2} extends to $|s|_2<16$.
+On a closed disc of radius $h<16$, both roots have norm at most
+$\max(1,h)$, giving arguments of norm at most $\max(1,h)^2/16<16$.
+The Newton sums of the two roots of degree $n$ have polynomial norm
+at most $\max(1,h)^n$ by their recurrence. Thus the polynomial traces
+converge uniformly, including at repeated roots. Here the polynomial
+norm on a disc of radius $h$ is $\max_i |a_i|_2 h^i$ for coefficients
+$a_i$.
+
+\begin{prop}\label{prop:trace}
+There is a power series $F(j)$ analytic on $|j|_2<1$ such that
+\begin{equation}\label{eq:maintrace}
+             F(Z(x))=2Y+Y_-\qquad (1<|x|_2<4096).
+\end{equation}
+\end{prop}
+\begin{proof}
+With $I=j/256$ set
+\[
+ F(j)=T^2\sum_{(1+t)^3=It}(1+1/t)^2g(16/t).
+\]
+The reciprocals are the roots of $v^3+(3-I)v^2+3v+1=0$,
+counted with multiplicity. On $|I|_2\le h<256$ their Newton sums
+of degree $n$ have polynomial norm at most $\max(1,h)^n$.
+This follows from the initial sums $3,I-3,(I-3)^2-6$ and the
+cubic recurrence. Since $\max(1,h)/16<16$, the trace converges in
+power series norm on every such disc.
+
+On the indicated annulus $1/256<|s|_2<16$ and
+$I=(1+s)^3/s$ has norm less than 256. The three roots $t$ are
+$s$ and $1/(u(1+u))$ for the two branches in \eqref{eq:trace2},
+by multiplication of the linear factors. Since
+$1+u(1+u)=(1+s)(1+u)$, the trace before multiplication by $T^2$
+is
+\[
+ 2(1+s)^2g(s)+(1+1/s)^2 g(16/s).
+\]
+Using \eqref{eq:coord} this gives \eqref{eq:maintrace}, since
+$256x^\vee=16/s$. At $x=-1/64$ use the expression in $g$ to
+remove the apparent singularity. These are identities of Laurent
+series on smaller closed subannuli by the uniform norm bounds.
+\end{proof}
+
+
+\section{One determinant and its nonvanishing}\label{sec:rows}
+We resume the assumption $c\in\Q$. Denote by $E=\C(x)$ the
+degree-three extension of $\C(j)$ in \eqref{eq:coord}. Consider
+the rank-twelve differential module $\M$ over $\C(j)$ obtained by
+adjoining to $E$ a formal generator $Y$ with its first eight
+derivatives and relation $L_jY=f$. Thus differentiation on $E$ is
+ordinary differentiation through $j=Z(x)$, and the ninth derivative
+of the formal symbol is prescribed by \eqref{eq:forcing}. We use the
+basis
+\[
+                 1,\ x,\ x^2,\ U_0,\ldots,U_8,\qquad U_i=\delta^iY.
+\]
+This is an invertible triangular change from using $\partial^iY$.
+A vector is called cyclic if it and its derivatives span the module.
+
+\begin{lem}\label{lem:cyclic}
+Every vector of $\M$ outside $E$ is cyclic.
+\end{lem}
+\begin{proof}
+There are two simple summands of $E$, the line $\C(j)\cdot1$
+and the trace-zero plane. Indeed the inverse cover of $Z$ is connected,
+and its monodromy contains a transposition from the double pole over
+infinity. Hence it has group $S_3$. The three branch evaluations give a
+local frame by the Vandermonde determinant, in which differentiation
+is componentwise. A nonconstant vector and a transposition interchanging
+unequal entries give a nonzero coordinate difference. Its orbit spans the
+trace-zero plane. This gives the stated classification of invariant spaces.
+
+In such a frame a differential submodule is locally a fixed subspace.
+For a matrix of basis columns $B_0$ write $B_0'=B_0 C$ locally
+using an invertible minor and stability under differentiation.
+Each constant row annihilating $B_0$ at one point does so throughout
+the chart by uniqueness for the resulting linear equation. Thus
+continuation makes the subspace invariant under monodromy. One may
+remove any extra poles and rank-drop points of the rational bases.
+The punctured cover remains connected.
+
+The quotient $\M/E$ is simple. Evaluation on the nine independent
+solutions $M_0^4\tau^a$ gives a local frame by their Wronskian.
+On the solutions continuation acts on polynomials of degree at most eight
+by
+\[
+ p(\tau)\longmapsto(c'\tau+d')^8
+          p\left(\frac{a'\tau+b'}{c'\tau+d'}\right)
+\]
+for the full modular group, by the weight of $M_0$.
+Indeed a path in the upper half-plane from a base lift to any translate
+can avoid all the removed lifts, which are locally finite. Its projection
+is the required loop. The two elementary unipotents act as the finite
+exponentials of $\dd/\dd\tau$ and $8\tau-\tau^2\dd/\dd\tau$ by
+binomial expansion. Taking their finite logarithms preserves invariant
+subspaces. Their commutator has distinct eigenvalues $8-2a$ on $\tau^a$.
+Polynomial projections isolate monomial components, and the two
+operators then generate all monomials from any one. A nonzero proper
+submodule would have a nonzero proper invariant annihilator in these
+solutions, which is impossible.
+
+Write $f_1=\Tr_{E/\C(j)}(f)/3,\ f_2=f-f_1$. Neither $L_jv=f_1$
+nor $L_jv=f_2$ admits a solution in $E$. On the sheet $x\to0$ we have
+$DZ\sim-j$ and $f=O(j^{-6})$. On each of the other two sheets over
+infinity we have $DZ\sim2j$, $R\to31/256$, and
+$f\sim31j^{-5}/8192$. Thus on the first sheet $(DZ)^5 f_1$ and
+$(DZ)^5 f_2$ are regular with respective constants $-31/12288$
+and $31/12288$. By \eqref{eq:covar} the meromorphic input $(DZ)^{-4}v$
+to $L_x$ would have to produce such an output. At zero $L_x$
+specializes to $D^9$, so a pole retains its order and a regular
+input gives zero constant.
+
+Any submodule projecting nontrivially to the quotient therefore projects
+onto it and contains $Y-v$ for some $v\in E$. Its intersection with
+$E$ contains $f-L_jv$. Projecting to a missing summand would give
+one of the two excluded equations since trace commutes with differentiation.
+Thus it contains all of $E$ and is the full module.
+\end{proof}
+
+\subsection{The eleven evaluations}
+For $P_0\in E$ take the following two differential evaluations at
+infinity, extending to the jets by differentiation in $j$.
+\begin{equation}\label{eq:eval}
+ \begin{array}{c|cc}
+       &P_0&Y\\ \hline
+  \E_0&P_0(x(q))&M_0^4 K(q)\\
+  \E_1&P_0(\lambda_-)-P_0(\lambda_+)&
+                     M_0^4(K(r)-K(-r))/2
+ \end{array}
+\end{equation}
+For the second, $\theta\log\lambda_\pm=-B(\pm r)/2$ gives
+$Y_-(\lambda_\pm)=M_0^4K(\pm r)$. The half-difference of
+\eqref{eq:forcing-minus} on the two branches has forcing
+$f(\lambda_-)-f(\lambda_+)$ as required. This evaluation has
+only odd powers of $r$.
+
+For $0\le n\le8$ take a differential evaluation zero on $E$
+and sending $Y$ to $M_0^4\ell^n/n!$, where $\ell$ is a formal
+logarithm with $\theta\ell=1$. These satisfy the homogeneous
+equation by \eqref{eq:covar}. Write $Q_n$ for the $\ell^0$
+coefficient after performing all specified differentiations.
+The coefficient of $\ell^a/a!$ on any input is $Q_{n-a}$ on the
+same input for $0\le a\le n$. The divided-power rule for differentiation
+and the integral Laurent multiplier $T/M_0$ show that $Q_n$ has
+integral Laurent coefficients on all the columns below.
+
+\subsection{Columns and coefficient rows}
+Fix an integer $d\ge16$. Set $b=d+12,\ a_0=-b+1$. Use the columns
+\begin{equation}\label{eq:columns}
+ j^k x^a\quad (a=0,1,2,\ 0\le k<b),\qquad
+ j^k U_i\quad (0\le i\le8,\ 0\le k<d)
+\end{equation}
+in the displayed order with $k$ varying fastest. The normalized
+lengths of $\E_0,\E_1,Q_0,\ldots,Q_8$ are
+\begin{equation}\label{eq:heights}
+ (L,M,u_0,\ldots,u_8)=(90,44,22,19,16,13,11,9,8,6,2)/20 .
+\end{equation}
+Their sum is 12. Write $N=\sum_i u_i=53/10$ and
+\[
+ l_0=\lfloor Ld\rfloor+13,\qquad l_1=\lfloor Md\rfloor+13,\qquad
+ h_i=\lfloor u_i d\rfloor+13.
+\]
+In each window use offsets $k$ from zero up to its length minus one.
+The coefficient row at offset $k$ is $[q^{a_0+k}]$ in the given
+evaluation except in $\E_1$, where it is $[r^{2(a_0+k)-1}]$.
+No earlier powers occur. Indeed $M_0^4$ begins at $q$-order $-4$,
+and each $\delta$ loses at most one order. The algebraic columns
+satisfy the same bounds by the initial terms of the three branches.
+
+Retain each row that increases rank, always taking offsets in increasing
+order within its block. Begin with the first $3b$ rows of $\E_0$,
+then take $Q_0,\ldots,Q_8$ in order, then the rest of $\E_0$ and
+finally $\E_1$. We write $\D_d$ for the retained square determinant.
+
+\begin{prop}\label{prop:nonzero}
+The prescribed rows have full rank. The first $3b$ are independent
+on the algebraic columns, and $\D_d\in\Q^\times$. Between 97 and 107
+of the total prescribed rows are omitted.
+\end{prop}
+\begin{proof}
+The algebraic columns span exactly the Laurent powers in $x$ from
+$-b+1$ to $2b$. The triple at degree $k=0$ contributes determinant
+one. At each $k\ge1$ the three new exponents are $-k,2k+1,2k+2$,
+and the new coefficient determinant has magnitude $2^{48k}$ by
+the first and last terms of $Z^k$. The change to $q$ is unit
+triangular. Since $l_0\ge3b$, the initial algebraic square has
+determinant of magnitude
+\begin{equation}\label{eq:algebraic}
+                            2^{24b(b-1)}.
+\end{equation}
+
+We give an explicit degree bound for the connection. Put
+$W_i=T^i\partial^i$. Then $W_{i+1}=(\delta-iT')W_i$ with
+$T'=2j-1728$. Thus $W_i$ is monic in $\delta$, with polynomial
+coefficient on the left of $\delta^m$ of degree at most $i-m$.
+The triangular inverse has the same degree bounds. In $L_j$
+the coefficient $a_i$ of $\partial^i$ for $i<9$ has poles of
+order at most $9-i$ at $0,1728$ and growth $O(j^{i-9})$ at
+infinity by the weights in \S\ref{sec:modular}. Hence $T^{9-i}a_i$
+is polynomial of degree at most $9-i$. Consequently
+\begin{align}
+ \delta U_8&=\sum_{i=0}^8 C_i(j)U_i+T^9 f,\quad
+                       \deg C_i\le9-i,\label{eq:connect}\\
+ T^9 f&=x^{-12}(1+496x)(1+256x)^{17}
+                   (1+64x)^7(512x-1)^{13}.\notag
+\end{align}
+The latter has support in $[-12,26]$, and $\delta x,\delta x^2$
+in $[-1,4]$. By the triple argument above their coordinates on
+$1,x,x^2$ have degrees at most 12 and 1, respectively.
+
+Suppose a nonzero combination vanishes in the prescribed windows.
+It is cyclic by \eqref{eq:algebraic} and Lemma~\ref{lem:cyclic}.
+Its first twelve $\delta$-iterates, starting with itself, are independent
+over $\C(j)$, since an earlier dependence would make the preceding
+span stable. They give a nonzero polynomial determinant in the module
+basis. In row $r'=0,\ldots,11$ the degrees are at most $d+11+r'$
+in the algebraic part and $d+7-i+r'$ at $U_i$, by induction using
+\eqref{eq:connect} and $\delta U_i=U_{i+1}$ for $i<8$.
+
+Replace the eleven columns corresponding to $1,x,U_0,\ldots,U_8$
+by the two cusp evaluations and the nine \emph{full} logarithmic
+evaluations of these rows. Up to sign this multiplies the determinant by
+\[
+ (\lambda_- -\lambda_+)M_0^{36}(T/M_0)^{36}
+                     =(\lambda_- -\lambda_+)T^{36}.
+\]
+Indeed the nine-by-nine factor is the Wronskian of the divided powers
+with common multiplier $M_0^4$. Product differentiation and the
+change of derivation are triangular and the divided powers have
+unit Wronskian for $\theta$. The resulting determinant has $q$-order
+at most $-145/2$ because the original nonzero polynomial has order
+at most zero.
+
+In each logarithmic evaluation all coefficients satisfy its prescribed
+window by $h_0\ge\cdots\ge h_8$. Each application of $\delta$ loses
+at most one order, even with logarithms. The untouched $x^2$ column
+has order at least $-d-11-r'$ in row $r'$. Summing orders over
+any term gives the lower bound
+\[
+      l_0+l_1+\sum h_i -12(d+11)-1/2-(0+1+\cdots+11).
+\]
+The half-order is from $\E_1$. Therefore the total number of rows
+could be at most $12d+126$. In fact it is between $12d+133$ and
+$12d+143$, since the sum of the eleven fractional parts is an integer
+less than 11. This proves full rank and the omission bounds, as
+there are $12d+36$ columns. All coefficient rows are rational
+under the supposition on $c$.
+\end{proof}
+
+
+\section{The dyadic determinant bound}\label{sec:two}
+We keep exactly the selected rows of Proposition~\ref{prop:nonzero}.
+Use the first $3b$ rows to eliminate the algebraic part. From a jet
+column $A=j^kU_i$ subtract its Laurent polynomial $P_A$ in $x$
+through exponent $2b$, which is an algebraic column combination by
+\eqref{eq:algebraic}. This leaves every homogeneous entry unchanged.
+For the same column put
+\[
+ A_-=j^k\delta^i Y_-,\qquad B_A(j)=j^k\delta^i F(j).
+\]
+On $1<|x|_2<4096$ the following are identities of Laurent coefficients.
+\begin{equation}\label{eq:rowtrace}
+ \begin{split}
+ B_A(Z)&=2A+A_-,\\
+ [x^n]A_-&=0\quad(n>2b),\\
+ [x^n]B_A(Z)&=[x^n](2P_A+A_-)\quad(n\le2b).
+ \end{split}
+\end{equation}
+Indeed $DZ$ and the multiplier of $D$ in $\delta$ have highest
+exponent two, whereas $H(x^\vee)$ has only nonpositive powers.
+Thus the largest possible exponent of $A_-$ is $8+2k+2i\le2b$.
+The series at infinity for $A_-$ converges on the annulus, so its
+formal coefficients agree with those in \eqref{eq:rowtrace}.
+The first equality follows from Proposition~\ref{prop:trace} by
+differentiation on smaller closed subannuli. There the composite
+power series in $Z$ converges in Laurent norm since $\|Z\|_2<1$.
+
+\subsection{Two sets of coefficient functionals}
+For the remaining rows of $\E_0$ we obtain finite integral triangular
+combinations of $[x^n]B_A(Z)/2$ for $n>2b$ by $x=x(q)$.
+For the odd rows, \eqref{eq:eval} shows that after subtraction
+the value is
+\[
+       \frac{(2P_A+A_-)(\lambda_+)-(2P_A+A_-)(\lambda_-)}2.
+\]
+This substitution is formal at infinity. Write $w=x(q)$, $s=256w$,
+$t_\pm=256\lambda_\pm$. Divide the difference by
+$\lambda_+-\lambda_-$ and use
+\[
+ \frac{\lambda_+-\lambda_-}2=2^{-12}r^{-1}V(q),
+                       \qquad V\in1+q\Z[[q]].
+\]
+The odd entries are therefore finite integral triangular combinations
+of $2^{-12}$ times the coefficients at $w^h$ of the divided difference.
+Negative $h$ cause no difficulty since $x(q)/q$ is an integral unit.
+
+More explicitly $t_++t_-=-3-s$ and $t_+t_-=-1/s$. The Laurent polynomials
+\[
+ A_n^*(s)=\frac{t_+^n-t_-^n}{t_+-t_-}
+\]
+are integral for all integers $n$. They satisfy
+\[
+ A_0^*=0,\quad A_1^*=1,\quad A_{n+1}^*=-(3+s)A_n^*+s^{-1}A_{n-1}^*,
+ \qquad A_{-n}^*=-(-s)^n A_n^*\quad(n>0).
+\]
+For $n>0$ their orders at $n$ and $-n$ are at least
+$-\lfloor(n-1)/2\rfloor$ and $\lceil(n+1)/2\rceil$, respectively.
+Thus the divided difference for exponents $n\le2b$ begins at
+$h\ge-b+1$. For fixed $h$ it uses only finitely many such $n$.
+We can therefore use \eqref{eq:rowtrace} term by term without ever
+substituting the positive infinite tail into either branch at infinity.
+
+\subsection{One set of source indices}
+Write $B_A(j)=\sum_{l\ge0}c_{l,A}j^l$. For every $\epsilon>0$ we have
+\begin{equation}\label{eq:source}
+ v_2(c_{l,A})\ge-\epsilon l-O_\epsilon(1)
+\end{equation}
+uniformly in $i,k,d$ because the coefficients are shifts of those of the nine
+fixed series $\delta^iF$, all analytic on $|j|_2<1$.
+For a source monomial $j^l$, the first and second functionals before
+the triangular combinations above are
+\begin{align}
+ &\frac12\,256^{l+n}\binom{3l}{l+n}\qquad (n>2b),\label{eq:source-rows}\\
+ &2^{-12}256^{l+h+1}\sum_{n\le2b}
+                \binom{3l}{l+n}[s^h]A_n^*(s)\qquad (h\ge-b+1).\notag
+\end{align}
+In fact $Z^l=x^{-l}(1+256x)^{3l}$, and the second formula also
+uses $256^{1-n}$ from the divided difference of $x^n$ and $256^h$
+from $s=256w$. Both functionals vanish for $l\le b$. The first
+vanishes by support and the second then includes the entire divided
+difference of $Z^l$, zero at roots of the same cubic.
+
+\begin{prop}\label{prop:dyadic}
+The lower bound \eqref{eq:plan-two} holds.
+\end{prop}
+\begin{proof}
+Expand on the homogeneous rows, whose minors are integral at two.
+There are $a=(L-3)d+O(1)$ remaining first-cusp rows and
+$o=Md+O(1)$ odd rows by Proposition~\ref{prop:nonzero}. Expand
+first on the finite triangular combinations. In any nonzero term
+the $a$ positive indices $n$ must be distinct, and the $o$ indices
+$h$ must be distinct, by alternation. This uses the actual selected
+rows and does not require replacing a skipped row by an integral
+combination of other rows.
+
+Then expand by source indices $l$. Both kinds of rows use exactly
+the same vector $(c_{l,A})_A$ at a fixed $l$, so all $a+o$ indices
+$l$ must be jointly distinct. This expansion can first be made
+with a common finite upper cutoff on $l$ and then passed to the limit
+by \eqref{eq:source} and \eqref{eq:source-rows}. At fixed $d$ the
+determinant is a polynomial of its entries and the valuation bound
+is closed. Including the algebraic determinant \eqref{eq:algebraic}
+we get for $0<\epsilon<1$
+\begin{align*}
+ v_2(\D_d)\ \ge\ &24b(b-1)
+ +\sum_{n=2b+1}^{2b+a}(8n-1)
+ +\sum_{h=-b+1}^{-b+o}(8h-4)\\
+ &+\sum_{l=b+1}^{b+a+o}(8-\epsilon)l-O_\epsilon(d).
+\end{align*}
+Each sum uses the consecutive lowest permissible indices.
+Since $a+o=(9-N)d+O(1)$, division by $d^2$ followed by
+$\epsilon\downarrow0$ gives the lower coefficient
+\[
+ 24+4\big((L-1)^2-4+(M-1)^2-1+(10-N)^2-1\big)=\frac{3578}{25}.
+\]
+\end{proof}
+
+
+\section{The rational ranks at an odd prime}\label{sec:layers}
+
+We now return to the original columns \eqref{eq:columns}, before
+any elimination at two. Write $u=\partial\log M_0$ and $V=4P$
+with $P$ as in \eqref{eq:potential}. Then $2\partial u+u^2=V$.
+In the polynomial ring in $u$ and the derivatives of $V$, differentiate
+using this relation. Set $N_{0,0}=1$, with $N_{i,n}=0$ unless
+$0\le n\le i$, and put
+\begin{equation}\label{eq:recursion}
+ N_{i+1,n}=\partial N_{i,n}+(4-n)uN_{i,n}+N_{i,n-1}.
+\end{equation}
+Differentiation gives, for any series $S$,
+\begin{equation}\label{eq:leibniz}
+ \partial^i(M_0^4 S)=
+             \sum_n M_0^{4-n}N_{i,n}(u)\theta^n S.
+\end{equation}
+Give $u$ weight 1 and $\partial^s V$ weight $2+s$.
+The polynomial $N_{i,n}$ is homogeneous of weight $i-n$.
+The commutator $[\partial_u,\partial]=-u\partial_u$ gives by induction
+$\partial_u N_{i,n}=c_n N_{i,n+1}$ with
+$c_n-c_{n-1}=4-n,\ c_{-1}=0$, so $c_n=(n+1)(8-n)/2$.
+In particular for $i\le8$ we have the exact translation
+\begin{equation}\label{eq:translate}
+ N_{i,n}(u+v)=\sum_{m=n}^8 c_{n,m} v^{m-n} N_{i,m}(u),
+ \qquad c_{n,m}=\binom mn\frac{(8-n)!}{(8-m)!\,2^{m-n}} .
+\end{equation}
+The substitution occurs in the polynomial variable $u$ after
+the differentiation in \eqref{eq:recursion}.
+
+\subsection{An approximation by rational functions}
+For $p\ge5$ prime define
+\[
+ m=(p-1)/2,\quad \alpha=\lfloor 2m/3\rfloor,\quad \beta=\lfloor m/2\rfloor,
+ \qquad B_p^*(j)=j^\alpha(j-1728)^\beta E_{p-1}/M_0^m .
+\]
+The weight-zero function $E_{p-1}/M_0^m$ has possible finite poles
+only at the elliptic values. Their orders are at most $\alpha,\beta$
+in $j$, since $M_0$ vanishes upstairs to orders 2 and 1 and the
+respective indices are 3 and 2. The order at the cusp is $m$.
+Consequently $B_p^*$ is a polynomial of degree
+$s_p=\alpha+\beta-m=\lfloor p/12\rfloor$ and leading coefficient
+$(-1)^m$. The last floor equality follows from the four prime classes
+modulo 12.
+
+The Bernoulli recurrence $\sum_{h=0}^n\binom{n+1}{h}B_h=0$ for $n\ge1$
+gives $B_n\in\Z_p$ through $n=p-2$, then $pB_{p-1}\equiv-1\bmod p$.
+Thus $E_{p-1}\in1+pq\Z_p[[q]]$. Comparing successive leading
+terms at $q=0$ shows that $B_p^*$ is $p$-integral. We need a
+characteristic-zero polynomial $Q_p^*$ congruent to it modulo $p$,
+of the same degree and leading coefficient, with simple roots
+away from $0,1728$. If $s_p=0$ use $B_p^*$ itself. Otherwise take
+$Q_p^*=B_p^*+pN_0$ for an integer $N_0$. Only finitely many choices
+are excluded, by evaluation at the two elliptic values and at the
+finitely many roots of $(B_p^*)'$.
+
+Set
+\begin{equation}\label{eq:rp}
+ r_p=-m^{-1}\partial\log\frac{Q_p^*}{j^\alpha(j-1728)^\beta},
+             \qquad \xi=\frac{u-r_p}{p}.
+\end{equation}
+Here logarithmic derivatives mean the quotient of derivative by
+function. The ratio inside the logarithm agrees with $E_{p-1}/M_0^m$
+modulo $p$ after extracting $q^m$, with unit initial coefficient.
+Its logarithmic derivative thus agrees modulo $p$ with $-mu$, using
+$\partial=M_0^{-1}\theta$. Both $r_p,\xi$ have $p$-integral Laurent
+series at the cusp. The freedom in choosing $Q_p^*$ will avoid any
+need for a separability theorem in characteristic $p$.
+
+\subsection{A local cancellation}
+A vector on the $9d$ jet columns specifies an expression
+$\sum_{i=0}^8 a_i(j)\partial^i$ acting on $Y$ after expanding
+the $\delta$'s. The triangular change in the proof of
+Proposition~\ref{prop:nonzero} gives
+$a_i=T^i b_i^*(j)$ with $\deg b_i^*\le d+7-i$.
+All coefficients here are integral on integral inputs.
+Define $\Q_p$-linear maps from these vectors to rational functions by
+\[
+ F_n=\sum_i a_i N_{i,n}(r_p),\qquad
+ \K_n=\ker(F_0,\ldots,F_{n-1}),\qquad \K_0=\Q_p^{9d}.
+\]
+The $F_n$ have integral Laurent expansions at $p$ for integral inputs,
+by \eqref{eq:recursion} and \eqref{eq:rp}.
+
+\begin{lem}\label{lem:rank}
+With $x_+=\max(0,x)$ one has
+\begin{equation}\label{eq:rank}
+        \dim F_n(\K_n)\le(d+8-n+(8-2n)s_p)_+
+                  \qquad(0\le n\le8).
+\end{equation}
+\end{lem}
+\begin{proof}
+Fix a root $j_0$ of $Q_p^*$ in a splitting field of characteristic
+zero. At $t=j-j_0$ write $r_p=\rho/t+\widetilde r$ with
+$\rho\ne0$ and $\widetilde r$ regular. Put
+\[
+ f_*(z)=\sum_{h=0}^8\frac{F_h}{(8-h)!\,2^h}z^h
+\]
+and write $\widetilde f_*$ for the corresponding polynomial at
+$\widetilde r$. Equation \eqref{eq:translate} is exactly
+$f_*(z)=\widetilde f_*(z+\rho/t)$.
+The polynomial $W(y)=t^8\widetilde f_*(y/t)$ in $y$ has regular
+coefficients. On $\K_n$ it is divisible by $(y-\rho)^n$ over
+the Laurent field and hence over the power series ring by monic
+division. For $0\le a<n$, its coefficient of $t^a$ is also divisible
+by $y^{8-a}$. The two factors are coprime and have total degree
+greater than eight. Thus these coefficients vanish. The coefficient
+of $(y-\rho)^n$ at $y=\rho$ is
+$t^{8-n}F_n/((8-n)!\,2^n)$, so
+\[
+                          \ord_{j_0} F_n\ge 2n-8 .
+\]
+
+By weight, $N_{i,n}(r_p)$ has poles at the elliptic points of order at
+most $i-n$ and growth $O(j^{-(i-n)})$ at infinity since $r_p=O(1/j)$.
+Hence $T^{-n}F_n=\sum_{i\ge n}T^{i-n}b_i^* N_{i,n}(r_p)$ is regular
+at both elliptic points and grows as $O(j^{d+7-n})$. On $\K_n$ the
+function
+\[
+                   (Q_p^*)^{8-2n}T^{-n}F_n
+\]
+is therefore a polynomial of degree at most $d+7-n+(8-2n)s_p$,
+including when the power of $Q_p^*$ is negative. A negative degree
+bound forces zero. This proves \eqref{eq:rank}.
+\end{proof}
+
+By rank-nullity on the successive kernels, the joint rank of the maps
+$F_0,\ldots,F_{j'-1}$ is at most
+\begin{equation}\label{eq:finiterank}
+        S_{j'}^{(d)}=\sum_{n<j'}(d+8-n+(8-2n)\lfloor p/12\rfloor)_+
+                        \qquad(1\le j'\le9).
+\end{equation}
+This rank is over $\Q_p$. It will bound the number of rows that
+can simultaneously appear below a fixed grade.
+
+
+\section{The signed prime bound and the shared row}\label{sec:pair}
+Write $Q_n[i]=[q^{a_0+i}]Q_n$, with value zero when $i<0$.
+Let $h'_n$ be the number of \emph{retained} rows of type $n$. Put
+\[
+ w'_{j'}=\sum_{0\le n<j'} h'_n,\qquad R'=9d-w'_9,\qquad
+ T_d=\max(l_0-1,2l_1-3).
+\]
+The symbols $h_n$ still refer to the full prescribed lengths.
+For each prime $p\ge5$ with $p^2>T_d$ and $v_p(c)\ge0$ put
+$v=l_0-p,\ w=l_1-(p+1)/2$. For $1\le j'\le9$ let $H_*=h_{j'-1}$ and
+\begin{align*}
+ B^{(d)}_{j'}&=(v-H_*)_++(w-H_*)_+,\\
+ D^{(d)}_1&=0,\qquad
+ D^{(d)}_{j'}=(\min\{h_{j'-2},H_*+p,v,w\}-H_*)_+\qquad (j'\ge2).
+\end{align*}
+
+\begin{prop}\label{prop:odd}
+At every such prime we have
+\begin{equation}\label{eq:finiteodd}
+ -v_p(\D_d)\ \le\
+ \sum_{j'=1}^9\min\{R',\, S_{j'}^{(d)}-w'_{j'},\,
+                          B^{(d)}_{j'}-D^{(d)}_{j'}\}.
+\end{equation}
+The middle bound may be negative.
+\end{prop}
+\begin{proof}
+We first identify exactly which original entries require clearing at
+$p$. On a vector of jet inputs as in \S\ref{sec:layers}, the expression
+acting on $M_0^4 S$ equals $\sum_{n=0}^8 Q_n\theta^n S$, where
+\[
+                 Q_n=M_0^{4-n}\sum_i a_i N_{i,n}(u).
+\]
+This is \eqref{eq:leibniz} tested on the divided logarithms.
+The algebraic entries in \eqref{eq:eval} are $p$-integral. Write
+$G=G^{[p]}+p^{-9}G(q^p)$ by excluding divisors divisible by $p$
+from $G^{[p]}$, and set $g_m^*=[q^m]G$.
+At offset $k$ the possibly nonintegral parts of the two original
+evaluations are
+\begin{equation}\label{eq:bad}
+ \begin{array}{rl}
+ \E_0\ : &\displaystyle \sum_{n=0}^8\sum_{m\ge1}p^{n-9}g_m^*m^n
+                                      Q_n[k-pm],\\[3mm]
+ \E_1\ : &\displaystyle \sum_{n=0}^8\sum_{\substack{m\ge1\\m\ {\rm odd}}}
+           p^{n-9}g_m^*(m/2)^n Q_n[k-(pm+1)/2].
+ \end{array}
+\end{equation}
+Indeed $2(a_0+i)+pm=2(a_0+k)-1$ gives the second shift, and
+$\theta$ acts on $r^{pm}$ by $pm/2$. Nonnegative offsets require
+$pm\le T_d$. Hence only $m<p$ enter, with $g_m^*$ integral at $p$.
+
+\smallskip
+\noindent\segm{Removal of covered rows}
+Every $Q_n[i]$ with $0\le i<h_n$ lies in the rational span
+of the retained homogeneous rows. If it was skipped, it was already
+in the span of earlier retained rows. The only possible earlier
+original rows were the $3b$ initial pivots, which are independent
+on the algebraic columns. As $Q_n[i]$ vanishes there, the coefficients
+of those pivots in the relation must be zero.
+
+Subtract all terms in \eqref{eq:bad} with $i<h_n$ from the original
+rows, including from the initial pivots. The operations preserve
+the determinant and leave the algebraic entries unchanged.
+The combinations used for subtraction may have denominators at $p$.
+They are exact operations over $\Q$. Our valuation estimate will use
+the resulting expressions with the indicated terms deleted.
+
+Expand on the $3b$ algebraic columns. In a nonzero term the algebraic
+minor is integral at $p$. The complementary minor contains every
+retained homogeneous row and $R'$ distinct original rows, restricted
+to the $9d$ jet columns. No assumption is made about which original
+rows went into the algebraic minor.
+
+\smallskip
+\noindent\segm{Integral grades}
+Scale each original row in the complementary minor by $p^9$ and
+each homogeneous row of type $n$ by $p^n$.
+By \eqref{eq:translate} and \eqref{eq:rp} the scaled coefficient row
+expands exactly as
+\begin{equation}\label{eq:grade}
+ p^n Q_n[i]=\sum_{m=n}^8 p^m c_{n,m}
+            [q^{a_0+i}]\,M_0^{4-n}\xi^{m-n} F_m .
+\end{equation}
+Call a summand of this expression a row of grade $m$. It is $p^m$
+times an integral row factoring through $F_m$. The factors from
+\eqref{eq:bad} left after scaling are integral. The remaining
+integral pieces of original rows, multiplied by $p^9$, have grade 9.
+All these expansions are finite at the chosen offsets. Expand the
+determinant multilinearly in the summands.
+
+Fix a nonzero term and let $H_{j'}$ count the grades below $j'$.
+They factor through the first $j'$ maps, so
+$H_{j'}\le S_{j'}^{(d)}$ by \eqref{eq:finiterank}.
+At most $w'_{j'}$ such rows are homogeneous because a grade is at
+least its type. There are at most $R'$ original rows. By the
+subtraction and \eqref{eq:bad}, an original row below grade $j'$
+must have offset at least $p+H_*$ at the first cusp or
+$(p+1)/2+H_*$ at the second. Their total number is therefore at most
+$B_{j'}^{(d)}$.
+
+\smallskip
+\noindent\segm{Pairs of original rows}
+For $j'\ge2$ and each integer
+\begin{equation}\label{eq:overlap}
+           H_*\le i<\min\{h_{j'-2},H_*+p,v,w\}
+\end{equation}
+pair the first cusp offset $i+p$ with the odd cusp offset
+$i+(p+1)/2$. Both are in the eligible intervals just counted.
+In \eqref{eq:bad} the first shift, $m=1$, lands on $i$ in both rows.
+Every type $n<j'-1$ is covered there. For $m>1$ the source offset is
+at most $i-p<H_*$ in either row, since the second summation then
+has $m\ge3$. Thus every type below $j'$ at those later shifts
+is covered or zero.
+
+The only remaining possibility below $j'$ is the grade $j'-1$
+part of $p^{j'-1}Q_{j'-1}[i]$. The two multipliers are $1$ and
+$2^{-(j'-1)}$ because $g_1^*=1$. These are proportional copies of
+a single row in \eqref{eq:grade}. A nonzero determinant term can
+use at most one below the threshold. This conclusion also holds
+if one or both rows were removed by the algebraic expansion.
+The pairs are disjoint and their number is $D_{j'}^{(d)}$.
+It follows that
+\[
+ H_{j'}-w'_{j'}\le
+       \min\{R',\,S_{j'}^{(d)}-w'_{j'},\,B_{j'}^{(d)}-D_{j'}^{(d)}\}.
+\]
+
+\smallskip
+\noindent\segm{Signs}
+For grades $m_r$ and row scales $p^{s_r}$ the loss of valuation
+in the original minor is bounded above by
+\[
+ \sum_r(s_r-m_r)
+ =\sum_{j'=1}^9\left(H_{j'}-\#\{r:s_r<j'\}\right)
+ =\sum_{j'=1}^9(H_{j'}-w'_{j'}).
+\]
+All nine thresholds constrain the same term, and the equality keeps
+any negative contributions. The ultrametric inequality in both expansions
+now gives \eqref{eq:finiteodd}.
+\end{proof}
+
+\begin{example}
+For $d=60$, $p=73$, $j'=8$ we have $h_7=31,\ h_6=37$.
+The offset $i=32$ lies in \eqref{eq:overlap}. The two original
+rows have offsets 105 and 69. If both reach the complementary minor,
+their possible contributions below grade 8 are multiples of one row.
+\end{example}
+\begin{center}
+ \includegraphics[width=.91\linewidth]{paired-rows.pdf}
+\end{center}
+
+
+\section{From the prime bounds to an average over degrees}\label{sec:primes}
+For $1\le j'\le9$ put $w_{j'}=\sum_{n<j'}u_n,\ h=u_{j'-1}$ and
+$R_*=9-N=37/10$. For $z\ge0$ define
+\begin{align}
+ S_{j'}(z)&=\sum_{n<j'}(1+(8-2n)z/12)_+,\nonumber\\
+ B_{j'}(z)&=(L-z-h)_++(M-z/2-h)_+,\nonumber\\
+ D_1(z)&=0,\qquad
+ D_{j'}(z)=(\min\{u_{j'-2},h+z,L-z,M-z/2\}-h)_+
+                         \quad(j'\ge2),\label{eq:profile}\\
+ A_{j'}(z)&=\min\{R_*,S_{j'}(z)-w_{j'},B_{j'}(z)-D_{j'}(z)\},
+       \qquad \Psi(z)=\sum_{j'=1}^9 A_{j'}(z).\nonumber
+\end{align}
+All these are continuous piecewise affine functions. The $A_{j'}$
+vanish for $z\ge18$, since then $B_{j'}=D_{j'}=0$ and $S_{j'}\ge13$.
+
+\begin{lem}\label{lem:prime-average}
+If $K_*=\int_0^{18}\Psi(z)\,\dd z$, then
+\[
+ \liminf_{d\to\infty} T_*(d)\le K_*,
+ \qquad T_*(d)=d^{-2}\sum_{p\ {\rm odd}}-v_p(\D_d)\log p .
+\]
+\end{lem}
+\begin{proof}
+For the primes of Proposition~\ref{prop:odd}, the right side of
+\eqref{eq:finiteodd} is $d\Psi(p/d)+O(1)$ uniformly. Indeed the floors
+incur bounded errors, there are at most 107 omissions, and the minimum
+and positive part preserve bounded error. For all odd primes a common
+denominator of the entries, up to powers of two, divides
+\[
+                 \operatorname{den}(c)\lcm(1,\ldots,T_d)^9.
+\]
+This follows from the same offset calculation as \eqref{eq:bad}
+for the entire Lambert series and from the integral Laurent multipliers.
+Thus $p\le\sqrt{T_d}$ and the fixed exceptional primes together cost
+$O_c(d^{3/2}\log d)$ in the unnormalized sum. Primes above $18d$
+are integral for all large $d$. Inserting the bounded profile for the
+discarded primes costs $O_c(d^{-1/2}\log d)$ in normalized units
+even when some terms are negative. It follows that
+\[
+ T_*(d)\le\frac1d\sum_p (\log p)\Psi(p/d)+o(1).
+\]
+
+Use weights $1/d$ and sum through the integer $D_0$. For $p\le18D_0$,
+\begin{equation}\label{eq:riemann}
+ \sum_{d=1}^{D_0}d^{-2}\Psi(p/d)
+  =\frac1p\int_{p/D_0}^\infty\Psi(z)\,\dd z+O(p^{-2}).
+\end{equation}
+Indeed $x^{-2}\Psi(p/x)$, defined to be zero at zero, has total
+variation at most $p^{-2}\operatorname{Var}_{[0,\infty)}(z^2\Psi(z))$
+by monotone substitution. The right-endpoint sum on the unit intervals
+differs from the integral by at most that variation. Substitution
+$z=p/x$ gives \eqref{eq:riemann}. The errors after weighting by
+$\log p$ sum absolutely.
+
+For completeness $\vartheta(x)=\sum_{p\le x}\log p=O(x)$ follows
+from $\vartheta(2n)-\vartheta(n)\le\log\binom{2n}n\le2n\log2$
+by summing at powers of two. Thus moving all the lower integration
+limits to zero costs $O(\vartheta(18D_0)/D_0)=O(1)$. Furthermore
+\[
+ \log(n!)=n\sum_{p\le n}\frac{\log p}{p}+O(n).
+\]
+The floor errors for the first powers cost at most $\vartheta(n)$,
+and the higher powers contribute at most
+$n\sum_{m\ge2}(\log m)/(m(m-1))$. Integrating $\log x$ gives
+$\sum_{p\le n}(\log p)/p=\log n+O(1)$. Consequently
+\[
+ \sum_{d=1}^{D_0}\frac1{d^2}\sum_p(\log p)\Psi(p/d)
+                 =K_*\log D_0+O(1).
+\]
+Discarding finitely many terms changes this by $O(1)$.
+As $\sum_{d\le D_0}1/d=\log D_0+O(1)$, an eventual lower bound
+$T_*(d)>K_*+\eta$ with any $\eta>0$ is impossible.
+\end{proof}
+
+\subsection{The nine areas}
+For each $j'$ use the following local notation in the calculation.
+\[
+ h'=u_{\max(0,j'-2)},\qquad D_*=L-h,\qquad E_*=M-h',
+ \qquad a=j'-w_{j'},\qquad s=j'(9-j')/12.
+\]
+We have $D_*>2E_*>0$. As $L>2M$, wherever the second summand in
+$B_{j'}$ is positive the first is larger. For $z\ge h'-h$ this gives
+\[
+ B_{j'}-D_{j'}=f_*(z):=(D_*-z)_++(E_*-z/2)_+ .
+\]
+For $0\le z<h'-h$ one still has $B_{j'}-D_{j'}\ge f_*(z)$,
+and $f_*(z)\ge R_*$ there since
+$D_*+E_*-\tfrac32(h'-h)\ge R_*$ in all nine rows. Thus the last
+bound in \eqref{eq:profile} can be replaced by $f_*$ in the minimum.
+The middle bound starts at $a$ with slope $s$, and its slope can
+only increase when a summand of $S_{j'}$ is truncated at zero.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}crrrrrrr@{}}
+\toprule
+$j'$&$D_*$&$E_*$&$a$&$s$&$x$&$y$&$\displaystyle\int_0^{18}A_{j'}$\\
+\midrule
+1 & $17/5$ & $11/10$ & $-1/10$ & $2/3$ & $138/65$ & $138/65$ & $2739/1300$\\
+2 & $71/20$ & $11/10$ & $-1/20$ & $7/6$ & $141/80$ & $141/80$ & $5391/1600$\\
+3 & $37/10$ & $5/4$ & $3/20$ & $3/2$ & $8/5$ & $8/5$ & $1827/400$\\
+4 & $77/20$ & $7/5$ & $1/2$ & $5/3$ & $3/2$ & $3/2$ & $4647/800$\\
+5 & $79/20$ & $31/20$ & $19/20$ & $5/3$ & $273/190$ & $273/190$ & $105411/15200$\\
+6 & $81/20$ & $33/20$ & $3/2$ & $3/2$ & $7/5$ & $7/5$ & $6387/800$\\
+7 & $41/10$ & $7/4$ & $21/10$ & $7/6$ & $48/35$ & $43/30$ & $9271/1050$\\
+8 & $21/5$ & $9/5$ & $14/5$ & $2/3$ & $27/20$ & $23/15$ & $11627/1200$\\
+9 & $22/5$ & $19/10$ & $37/10$ & $0$ & $0$ & $26/15$ & $3311/300$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the displayed $x,y$ verify $0\le x\le y\le2E_*$ and
+$1+(8-2n)x/12\ge0$ for $0\le n<j'$. In the first six rows
+$a+sx=f_*(y)\le R_*$ with $x=y$. In the last three
+$a+sx=f_*(y)=R_*$, including $x=0$ for the constant ninth bound.
+Hence $A_{j'}$ equals $a+sz$ up to $x$, then $R_*$ on $(x,y)$,
+then $f_*$ from $y$ on. Its integral is
+\[
+ ax+sx^2/2+R_*(y-x)+(D_*-y)^2/2+(E_*-y/2)^2 .
+\]
+The sum is $K_*=166887477/2766400<60.33$, proving
+\eqref{eq:plan-odd}. The graphs below show three of the nine
+profiles against $z=p/d$. The initial negative interval of the
+first profile is included in the signed area.
+\begin{center}
+ \includegraphics[width=.98\linewidth]{prime-profiles.pdf}
+\end{center}
+
+
+\section{The ordinary determinant on modular circles}\label{sec:circles}
+We bound the same rational number $\D_d$ under its real embedding,
+allowing complex changes of basis. Choose finitely many $t_i>0$.
+Let $\mu_i$ be the image by $j$ of angular probability measure on
+$|q|=e^{-t_i}$. Write $S$ for the union of these images. For probability
+mixtures $\mu,\nu$ of the $\mu_i$, put
+\[
+ U_\mu(z)=\int\log|z-w|\,\dd\mu(w),\qquad
+ I(\mu,\nu)=\int U_\mu\,\dd\nu,\qquad I(\mu)=I(\mu,\mu).
+\]
+
+\subsection{A simultaneous polynomial basis}
+Uniformly in $z\in S$ and $0<r_0<1$, we have
+$\mu(\{|w-z|<r_0\})\le C_0 r_0^\gamma$ for some $C_0,\gamma>0$.
+Indeed in a local conformal coordinate $\xi$ on the punctured disc
+we can write $j=j_0+\xi^m$. The inverse coordinate is Lipschitz on
+smaller closed coordinate discs. A product of $m$ distances below
+$r_0$ requires at least one distance below $r_0^{1/m}$. Thus in each
+patch the relevant part of the circle lies in at most $m$ discs of
+radius $O(r_0^{1/m})$, each of arc measure $O(r_0^{1/m})$.
+A finite cover gives the estimate. Integration in $-\log r_0$ now gives
+uniform integrability of the negative logarithmic tails and a uniform
+second moment bound. Truncation therefore proves continuity of $U_\mu$.
+
+For each large integer $m$ we can find distinct nodes
+$\beta_1,\ldots,\beta_m\in S$ whose empirical measures converge weakly
+to $\mu$ and for which
+\[
+             \frac1{m^2}\sum_{a<b}\log|\beta_a-\beta_b|
+                              \longrightarrow \tfrac12 I(\mu).
+\]
+To see this, sample $m$ times independently from $\mu$, which has no
+atoms. The expectation of this sum after normalization is
+$(1-1/m)I(\mu)/2$. Its variance is $O(1/m)$, because disjoint pairs
+are independent and the $O(m^3)$ remaining covariances are bounded.
+Fix a countable dense sequence in the unit ball of continuous real
+functions on $S$. Each empirical integral has variance at most $1/m$.
+By Chebyshev's inequality and a union bound one can impose errors at
+most $m^{-1/8}$ about the expectations both for the normalized sum and
+for the first $\lfloor m^{1/4}\rfloor$ tests. This proves existence for
+each sufficiently large $m$.
+
+Use $P_a(z)=\prod_{b\ne a}(z-\beta_b)$ instead of monomials of
+degrees below $m$. Evaluation at the nodes and the Vandermonde formula
+give the absolute change of basis determinant
+$\prod_{a<b}|\beta_a-\beta_b|$. Moreover, uniformly for all $a$ and $z\in S$,
+\begin{equation}\label{eq:basis}
+                 \log|P_a(z)|\le m\bigl(U_\mu(z)+o(1)\bigr).
+\end{equation}
+For fixed $A>0$ the truncated kernel $\max(-A,\log|z-w|)$ is continuous
+on $S^2$. The empirical integrals converge uniformly in $z$ by uniform
+continuity and a finite net. Dropping one summand costs $O_A(1/m)$
+in the average. Now let $A$ increase using the uniform tail bound.
+
+\subsection{Leading coefficients}
+Use this basis in each of the twelve blocks in \eqref{eq:columns},
+with $m=b$ or $d$. The change adds
+$6d^2 I(\mu)+o(d^2)$ to $\log|\D_d|$. The algebraic determinant
+\eqref{eq:algebraic} is still included. In the new coefficient space
+take a unit vector in the kernel of all earlier retained rows
+perpendicular to the kernel after adding the current row. These vectors
+are orthonormal and give a unitary change with triangular evaluation
+matrix. Each diagonal entry is a leading coefficient at its own
+evaluation, since even the earlier skipped rows there are in the span
+of preceding retained rows.
+
+Multiply $\E_1$ by $r$ for this calculation, so that its coefficients
+are now indexed by the same powers of $q$ as the other evaluations.
+All eleven evaluations are Laurent functions of $q$ on $0<|q|<1$
+with at most poles at zero. Indeed $x(r)/r$ is nonvanishing on the
+disc. The apparent singularities of $T/M_0$ at elliptic points are
+removable, since the numerator vanishes to order equal to the
+ramification index and the denominator to one less. The logarithmic
+constant coefficients use only Laurent multipliers and their
+Euler derivatives. For $\E_1$ the odd powers of $r$ become even
+after multiplication. Each function associated to a unit vector
+therefore has log modulus bounded above on all the chosen circles by
+$dU_\mu(j(q))+o(d)$ uniformly. This follows from \eqref{eq:basis},
+the bounded fixed multipliers, the bound one on each vector component,
+and the $O(d)$ summands. The difference $b-d=12$ costs $O(1)$
+in the exponent since $U_\mu$ is bounded on $S$.
+
+For a row at offset $k$ remove the power $q^{a_0+k}$ to obtain a
+holomorphic function with nonzero constant term. On $|q|=e^{-t_i}$,
+Jensen's formula gives the following upper bound for the log modulus
+of that constant term.
+\begin{equation}\label{eq:leading}
+                   d I(\mu,\mu_i)+(a_0+k)t_i+o(d).
+\end{equation}
+Zeros on the circle cause no difficulty. The circular mean of
+$\log|q-\alpha|$ equals $\log\max(|q|,|\alpha|)$, including equality
+of the radii by integrability of the logarithmic singularity.
+One can factor out all zeros on a slightly larger closed disc
+and apply the harmonic mean value property to the remaining logarithm.
+Each row may use any circle from the fixed list.
+
+\subsection{Mutual energies}
+Let $\varphi$ denote Euler's totient and put
+\[
+ g(y)=\arccos y-y\sqrt{1-y^2},\qquad
+ C(v)=4\pi\!\!\sum_{\substack{c'\ge1\\c'v<2\pi}}\!
+          \frac{\varphi(c')}{(c')^2} g\left(\frac{c'v}{2\pi}\right)
+                   \quad(v>0).
+\]
+We claim
+\begin{equation}\label{eq:mutual}
+                  I(\mu_i,\mu_j)=\max(t_i,t_j)+C(\sqrt{t_it_j}).
+\end{equation}
+Fix $\tau=u+\sqrt{-1}\,Y_0$, where $0\le u<1,\ Y_0=t_i/(2\pi)$,
+and set $q=e^{2\pi\sqrt{-1}\tau}$. Apply Jensen's formula in $q'$
+to $q'(j(q')-j(q))$, which has constant term one. Since $j$ is a
+coordinate on $X(1)$, the zeros correspond to modular translates
+of $\tau$ modulo translations. Outside the measure-zero set of elliptic
+$\tau$ these zeros are simple and indexed by primitive bottom rows up
+to sign. In fact each such row completes to a determinant-one matrix,
+and the completions differ by adding multiples of the bottom row to
+the top row. The pole contributes $t_j$ and the identity row
+contributes $(t_i-t_j)_+$. Each row $(c',a)$ with $c'>0$ contributes
+\[
+           \left(\frac{2\pi Y_0}{(c'u+a)^2+(c'Y_0)^2}
+                                -t_j\right)_+ .
+\]
+Only finitely many terms can contribute for the two fixed heights,
+uniformly in $u$. For fixed $c'$ sum over $a$ coprime to $c'$ and
+integrate in $u$. Each admissible residue class modulo $c'$ tiles
+the real line by the intervals $a\le w=c'u+a\le a+c'$. This gives
+$\varphi(c')/c'$ times the integral in $w$. Its support has endpoints
+$\pm b_*$ where $b_*=\sqrt{2\pi Y_0/t_j-(c'Y_0)^2}$ if the radicand
+is positive, and is empty otherwise. The integral in the former case is
+\[
+ \frac{4\pi}{c'}\arctan\frac{b_*}{c'Y_0}-2t_jb_*
+      =\frac{4\pi}{c'} g\left(\frac{c'\sqrt{t_it_j}}{2\pi}\right).
+\]
+This proves \eqref{eq:mutual}, with both orders of integration
+justified by the uniform tail bound.
+
+\subsection{Assignment of the circles}
+Take $0=K_0<\cdots<K_m=L$ and $t_0>\cdots>t_{m-1}>0$.
+Use circle $i$ when $K_i\le k/d<K_{i+1}$ in any evaluation, with
+the bounded number of extra rows on the last circle. With $a$ ranging
+over the eleven lengths in \eqref{eq:heights}, put
+\[
+ y_i=\sum_a\min(K_i,a),\qquad s_i=y_{i+1}-y_i,\qquad
+ B_i^*=\tfrac12\sum_a\min(K_i,a)^2-y_i^2/24,\qquad
+ \mu=\tfrac1{12}\sum_{i<m}s_i\mu_i .
+\]
+Since $\sum s_i=12$, this is a probability mixture. There are
+$s_id+O(1)$ retained rows for circle $i$. Here both the cuts and
+the mixture are independent of $d$. In particular \eqref{eq:basis}
+uses the same potential in every block even if the leading coefficients
+of two consecutive rows are estimated on different circles.
+
+Summing \eqref{eq:leading} and dividing by $d^2$ gives an energy term
+\[
+ \sum_i s_i I(\mu,\mu_i)=12I(\mu)
+            =\frac1{12}\sum_{i,j<m}s_i s_j I(\mu_i,\mu_j).
+\]
+Of this $6I(\mu)$ is subtracted for the change of basis, leaving
+the coefficient $1/24$ on the ordered double sum. To compute the
+exponent terms, set $x_i(a)=\min(K_i,a)$. In the block of length $a$
+the relevant offsets run from $\lceil d x_i(a)\rceil$ up to
+$\lceil d x_{i+1}(a)\rceil-1$, up to bounded endpoint changes
+and omissions. Since $a_0=-d-11$ we get
+\[
+ \frac1{d^2}\sum_{k\ {\rm assigned\ to}\ i}(a_0+k)
+  =\int_{x_i(a)}^{x_{i+1}(a)}(x-1)\,\dd x+O(d^{-1})
+\]
+for that block. Summing over the blocks, the exponent terms contribute
+\[
+ \sum_{i<m} t_i\left(\tfrac12\sum_a
+       \bigl(\min(K_{i+1},a)^2-\min(K_i,a)^2\bigr)-s_i\right)
+\]
+in the limit. In the maximum part of $6I(\mu)$ from
+\eqref{eq:mutual}, circle $i$ contributes against itself and against
+both orders of every pair with a later circle. Thus the coefficient
+of $t_i$ is
+\[
+ \frac{s_i^2+2s_i(12-y_{i+1})}{24}
+       =s_i-\frac{y_{i+1}^2-y_i^2}{24}.
+\]
+Combining these terms gives
+\begin{equation}\label{eq:ordinary}
+ \limsup_{d\to\infty}\frac{\log|\D_d|}{d^2}\le U
+  :=\sum_{i<m}t_i(B_{i+1}^*-B_i^*)
+      +\frac1{24}\sum_{i,j<m}s_i s_j C(\sqrt{t_it_j}).
+\end{equation}
+
+
+\clearpage
+\section{Four circles and the contradiction}\label{sec:comparison}
+Take $m=4$ and the following fixed parameters.
+\[
+ (K_0,\ldots,K_4)=(0,1/2,1,2,9/2),\qquad
+ (\rho_0,\ldots,\rho_3)=(8,6,4,3)/5,\qquad t_i=2\pi\rho_i^2.
+\]
+Direct substitution gives
+\[
+ (s_i)=(95,49,42,54)/20,\qquad
+ (B_i^*)=(0,319/1920,141/200,1893/800,1703/200).
+\]
+The first sum of \eqref{eq:ordinary} is $134341\pi/15000$.
+To control the second, put $y=c'\rho_i\rho_j<1$ and $v=1-y$.
+Since $\sqrt{1-w/2}\le1-w/4$ on $[0,1]$ by squaring, we have
+\[
+ g(y)=2\int_0^v\sqrt{w(2-w)}\,\dd w
+          \le\frac{4\sqrt2}3 v^{3/2}(1-3v/20).
+\]
+Only $c'=1,2$ can occur since $3(3/5)^2>1$, and both totients are
+one. Group the ordered pairs of weight $s_i s_j/(c')^2$ by $a=25v$.
+The table lists each pair once, counting both orders in the weight
+when the indices differ. In the last column use $\sqrt2<99/70$
+and the indicated bounds on $\sqrt a$, each checked by squaring.
+\begin{center}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}ccrrr@{}}
+\toprule
+$a$&$(i,j,c')$&Total weight&Bound on $\sqrt a$&Bound on $1000g(y)$\\
+\midrule
+1 & $(0,3,1),\ (1,2,1),\ (2,3,2)$ & $1551/40$ & $1$ & $15$\\
+7 & $(1,3,1),\ (3,3,2)$ & $6021/400$ & $53/20$ & $269$\\
+9 & $(2,2,1)$ & $441/100$ & $3$ & $386$\\
+13 & $(2,3,1)$ & $567/50$ & $361/100$ & $653$\\
+16 & $(3,3,1)$ & $729/100$ & $4$ & $873$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The weighted sum of $g(y)$ is at most $20.1021975$. The factor
+$4\pi/24$ in \eqref{eq:ordinary} gives
+\[
+ U\le\frac{22}7\left(\frac{134341}{15000}+
+                                 \frac{20.1021975}{6}\right)<38.68 .
+\]
+Here $\pi<22/7$ follows by integrating
+$x^4(1-x)^4/(1+x^2)>0$ on $(0,1)$, which gives $22/7-\pi$.
+This proves \eqref{eq:plan-arch}.
+
+\begin{proof}[Conclusion of the proof of Theorem~\ref{thm:main}]
+For the nonzero rational determinant the product formula reads
+\[
+ d^{-2}\log|\D_d|=d^{-2}v_2(\D_d)\log 2-T_*(d).
+\]
+By \eqref{eq:plan-two} and Lemma~\ref{lem:prime-average}, for every
+$\eta>0$ there are arbitrarily large $d$ with
+$d^{-2}v_2(\D_d)\ge3578/25-\eta$ and $T_*(d)\le K_*+\eta$.
+The integral of $2/(1-t^2)$ from zero to $1/3$ is $\log 2$, so
+$\log 2>2\sum_{n=0}^3 3^{-2n-1}/(2n+1)>0.693$. Hence
+\[
+ \limsup_{d\to\infty}d^{-2}\log|\D_d|
+ \ge(3578/25)\log2-K_*>
+            (3578/25)(0.693)-60.33=38.85216.
+\]
+This contradicts \eqref{eq:plan-arch}. The assumption
+$c=L_2(9,\mathbf 1)/2\in\Q$ is therefore impossible.
+\end{proof}
+
+\appendix
+
+\clearpage
+\section{Modular inputs}\label{app:modular}
+We derive the transformations, quotient coordinates and orders used in
+the proof. This appendix uses elementary one-variable complex analysis.
+
+\subsection{Lattice sums}
+For even $k\ge4$ and $\tau\in\HH$ set
+\[
+ G_k(\tau)=\sum_{\substack{m,n\in\Z\\(m,n)\ne(0,0)}}(m\tau+n)^{-k},
+                 \qquad E_k=G_k/(2\zeta(k)).
+\]
+On compact subsets, $|m\tau+n|$ is bounded below by a positive
+constant times $\sqrt{m^2+n^2}$ by compactness on the real unit circle.
+Thus the sums converge normally and reindexing by $(m,n)\gamma$
+gives $E_k(\gamma\tau)=(c'\tau+d')^kE_k(\tau)$ for
+$\gamma=\left(\begin{smallmatrix}a'&b'\\c'&d'\end{smallmatrix}\right)
+\in\SL_2(\Z)$.
+For $\operatorname{Im} w>0$ we have
+\[
+ \sum_{n\in\Z}(w+n)^{-2}=\pi^2\csc^2(\pi w)
+       =(2\pi i)^2\sum_{r\ge1}r e^{2\pi i r w}.
+\]
+The difference of the first two meromorphic functions is entire,
+periodic and tends to zero at both ends of a vertical period strip.
+For the sum this follows by integral comparison giving the bound
+$O(1/|\operatorname{Im} w|)$ there. The last equality is geometric.
+Near zero use
+\[
+ \pi\cot(\pi w)=\pi i+\frac{2\pi i}{e^{2\pi i w}-1}
+      =\frac1w+\sum_{\substack{k\ge2\\k\ {\rm even}}}
+                    \frac{B_k(2\pi i)^k}{k!}w^{k-1}.
+\]
+Comparing $w^{k-2}$ in its negative derivative and the lattice sum gives
+$2\zeta(k)=-(2\pi i)^k B_k/k!$ after cancellation of $k-1$.
+Differentiating the sum formula $k-2$ times, dividing by $(k-1)!$
+and combining the equal rows $m,-m$ gives
+\begin{equation}\label{eq:euler}
+ E_k=1-\frac{2k}{B_k}\sum_{r\ge1}r^{k-1}\frac{q^r}{1-q^r}.
+\end{equation}
+The differentiation is local away from the poles, and the resulting
+double series converges absolutely by comparison with
+$\sum r^{k-1}|q|^r/(1-|q|^r)$. The generating series gives the
+recurrence $\sum_{h=0}^n\binom{n+1}{h} B_h=0$ for $n\ge1$.
+Thus $B_2=1/6,B_4=-1/30,B_6=1/42,B_{10}=5/66$,
+with multipliers $240,-504,-264$ for $k=4,6,10$.
+
+\subsection{Transformation of the product}
+The product $\Delta$ is nonvanishing on $0<|q|<1$ by normal convergence
+of the sum of logarithms after removing $q$. Its logarithmic derivative is
+\[
+ \theta\log\Delta=1-24\sum_{r\ge1}\frac{rq^r}{1-q^r}
+                           =3G_2(\tau)/\pi^2 .
+\]
+Here the weight-two lattice sum is taken first over $n$, then over $m$,
+omitting the origin. The outer sum converges by the exponential row
+formula. The reverse order gives $\tau^{-2}G_2(-1/\tau)$.
+
+To compute the difference, truncate each outer index at absolute
+value $N$ and cancel the common square. Scaling the remaining indices
+by $N$ gives $G_2(\tau)-\tau^{-2}G_2(-1/\tau)=A_1-A_2$, where
+\[
+ A_1=\int_{-1}^1\dd u\int_{|v|>1}\frac{\dd v}{(u\tau+v)^2},
+ \qquad A_2=\int_{-1}^1\dd v\int_{|u|>1}\frac{\dd u}{(u\tau+v)^2}.
+\]
+Indeed the bounded strips give Riemann sums with mesh $1/N$, and
+tails beyond distance $R_0>1$ in the unbounded coordinate are
+$O_\tau(1/R_0)$ for sums and integrals by the quadratic bound above.
+Integration in the unbounded coordinate gives
+\[
+ \tau(A_1-A_2)=2\left(\int_{1-\tau}^{1+\tau}\frac{\dd w}{w}
+                  -\int_{\tau-1}^{\tau+1}\frac{\dd w}{w}\right)=2\pi i.
+\]
+The segments avoid zero. Both integrals have derivative $2/(1-\tau^2)$
+and at $i$ their values are $i\pi/2,-i\pi/2$. It follows that
+$G_2(-1/\tau)=\tau^2G_2(\tau)-2\pi i\tau$. Hence $\Delta(-1/\tau)$
+and $\tau^{12}\Delta(\tau)$ have equal logarithmic derivatives.
+Their ratio is one at $i$. Invariance of $\Delta$ under translation
+by one is immediate, proving weight twelve by the generators below.
+
+\subsection{Quotient charts}
+Write $\Gamma=\PSL_2(\Z)$ and $\Gamma_0(2)=\{\gamma\in\Gamma:2\mid c'\}$.
+The inversion $S\tau=-1/\tau$ and translation $U\tau=\tau+1$
+generate $\Gamma$. Left multiplication by $U^n,S$ applies integer
+subtraction and signed interchange to the first column. Euclid reduces it
+to $(1,0)^{\mathsf T}$ up to sign, leaving a translation. We have
+\[
+       \operatorname{Im}(\gamma\tau)
+               =\operatorname{Im}\tau/|c'\tau+d'|^2 .
+\]
+A primitive bottom row minimizing $|c'\tau+d'|$ exists by the quadratic
+bound. At the resulting maximal height translate into the vertical strip
+$|\operatorname{Re}\tau|\le1/2$. Applying $S$ would increase height
+if $|\tau|<1$. Thus the closed region
+$\F=\{\tau\in\HH:|\operatorname{Re}\tau|\le1/2,\ |\tau|\ge1\}$
+meets every orbit. There $\operatorname{Im}\tau\ge\sqrt3/2$, so
+$|c'\tau+d'|>1$ if $|c'|\ge2$. For $c'=1$ the minimum is $|\tau|$,
+with a tie only on a vertical edge. In both directions the height
+formula forces two representatives in $\F$ to have equal height.
+For $c'=1$ equality requires $d'=0$ on the unit arc or $d'=\pm1$
+at a corner with $\operatorname{Re}\tau=-d'/2$. The latter case
+first translates by $d'$. For $c'=0$ only translations occur.
+
+Hence the edge identifications are generated by $U$ on the vertical
+edges and $S$ on the arc. The stabilizers at $i$ and
+$\rho=(-1+i\sqrt3)/2$ have orders two and three, generated by $S$ and
+$SU$, respectively. Indeed there is at most one fixing matrix for each
+bottom row up to sign. The other corner is $U\rho$. On the remaining open
+arc $S$ reflects the real part and no integral translation brings it back.
+All other interior stabilizers are trivial. The rational boundary points
+and infinity form one cusp orbit by completion of primitive columns,
+with stabilizer $\langle U\rangle$ at infinity.
+
+The cosets $\Gamma_0(2)\gamma$ correspond to the three nonzero
+bottom rows modulo two, since the lower left entry of
+$\gamma_1\gamma_2^{-1}$ is even exactly when these rows agree.
+Representatives are $1,S,SU$. The parity of the reduced denominator of
+a cusp is preserved by $\Gamma_0(2)$. An even denominator gives an
+image of infinity by completing the primitive column. For an odd
+denominator take it as the second column, adjusting the first by a
+multiple of the second to make its bottom entry even. This gives an
+image of zero. The widths are one at infinity and two at zero, since
+$SU^n S^{-1}$ has lower left entry $-n$. Near zero write $\tau=Sz$.
+The local coordinate is $e^{\pi i z}$, so $W\tau=S(2\tau)$ substitutes
+exactly $q$ into this coordinate. Conjugating a level-two matrix by $W$
+gives $\left(\begin{smallmatrix}d'&-c'/2\\-2b'&a'\end{smallmatrix}\right)$,
+again of level two.
+
+For either group only finitely many translates of one compact interior
+set meet another. The height formula bounds $c',d'$ and the remaining
+translation is bounded by real parts. This separates different orbits
+and gives small discs meeting their translates only through the
+stabilizer. In $w=(\tau-\tau_0)/(\tau-\overline{\tau_0})$ that
+stabilizer acts by rotations. For order $e$ the quotient coordinate is
+$w^e$, also seen by expanding invariant Laurent series. At a cusp
+$\sigma\infty$ use $\tau=\sigma z$ with $\sigma\in\Gamma$. The high
+region $\operatorname{Im}z>H_0>1$ meets another such region only by
+translations in the two frames, since a nonzero lower left entry sends
+this region below $1/H_0$. The same estimate separates sufficiently
+high regions from any compact interior set uniformly over translates.
+For width $h$ the quotient is a punctured disc in $e^{2\pi i z/h}$.
+Adjoin its center. These charts give connected Hausdorff Riemann
+surfaces $X(1),X_0(2)$, compact since finitely many images of $\F$
+suffice and their ends now close at the added points.
+
+\clearpage
+\subsection{Coordinates and orders}
+An invariant meromorphic function with a single simple pole in the
+quotient charts is a coordinate. Indeed its map to the sphere is
+open by local power series and closed by compactness. The count in
+each finite fiber with local multiplicities is locally constant.
+Use disjoint power-map charts at the preimages and exclude further
+preimages nearby by compactness of the complement. The count is one
+at infinity and hence everywhere. All other meromorphic functions
+are then rational by subtraction of principal parts on the sphere.
+
+The invariant $j=E_4^3/\Delta=q^{-1}+744+O(q)$ has only the simple
+pole at infinity. The invariant $(E_4^3-E_6^2)/\Delta$ has no pole and
+equals its constant term $3\cdot240+2\cdot504=1728$. The transformation
+factors $(\rho+1)^4\ne1$ at $SU$ and $i^6\ne1$ at $S$ force
+$E_4(\rho)=E_6(i)=0$. Thus $j(\rho)=0,\ j(i)=1728$ and the upstairs
+orders of $j-j(\tau_0)$ equal the stabilizer orders. The weight-two
+derivative $M_0=\theta j=-q^{-1}+O(q)$ therefore has zeros upstairs
+of orders two and one above $0,1728$ and no others.
+By \eqref{eq:euler} and the product, $j,M_0,M_0^{-1},T/M_0$
+have integral Laurent coefficients.
+
+For $\gamma\in\Gamma_0(2)$ the matrix
+$\left(\begin{smallmatrix}a'&2b'\\c'/2&d'\end{smallmatrix}\right)$
+takes $2\tau$ to $2\gamma\tau$. This proves invariance of $x$ and
+the level-two transformation of $E_k(2\tau)$. The product for $x$
+gives a simple zero at infinity. The transformation
+$x(W\tau)=1/(4096x(\tau))$ gives a simple pole at zero. There are
+no interior zeros or poles, so $x$ is a coordinate as required.
+The integral inverse $q(x)$ is obtained recursively by equating
+coefficients using the initial coefficient one.
+
+
+\begin{thebibliography}{9}
+\bibitem{Calegari} F.~Calegari,
+\emph{Irrationality of certain $p$-adic periods for small $p$},
+Int.\ Math.\ Res.\ Not.\ 2005, no.~20, 1235--1249.
+\href{https://arxiv.org/abs/math/0408214}{arXiv:math/0408214}.
+\bibitem{CDT} F.~Calegari, V.~Dimitrov and Y.~Tang,
+\emph{Arithmetic holonomy bounds and effective Diophantine approximation},
+\href{https://arxiv.org/abs/2510.04156v1}{arXiv:2510.04156v1},
+\S5, especially (5.4)--(5.5).
+\bibitem{Hipp} A.~Hippel\"ainen,
+\emph{On the irrationality of the $3$-adic zeta value $\zeta_3(5)$},
+\href{https://hexagonmath.org/2610.00408v2}{Hexagon 2610.00408v2},
+20 October 2026, Appendix F, especially pp.~41--46.
+\end{thebibliography}
+
+\clearpage
+\section{The proof checked in Lean}\label{app:lean}
+\noindent\textsf{\small\color{subtle}Reading guide to the formal proof
+\enspace$\cdot$\enspace Lean 4.36.0 \enspace$\cdot$\enspace 12 December 2026}
+
+\subsection{The value and the contradiction}
+The Lean proof establishes Theorem~\ref{thm:main}. It takes a different
+route through rank and the dyadic estimate, and uses some slack at all
+three places. This appendix gives the argument to check against the
+sources. Its local notation is reset in each subsection.
+
+\segm{The value}
+For $a\ge0$ put $k_a=2^{a+4}-8$.
+In Lean, \texttt{irrational\_bernoulli\_limit} proves existence of the limit
+\[
+     \lim_{a\to\infty} -(1-2^{k_a-1})B_{k_a}/k_a
+     \quad\text{in }\Q_2
+\]
+and excludes every rational number as its value. The proof constructs
+the branch by a convergent Mahler expansion for the numerator, proves
+continuity away from the pole and checks the Bernoulli interpolation
+in \S\ref{sec:plan}. Its restriction to the punctured odd domain is
+\texttt{branchRestriction}. Conversely, $1-k_a=9-2^{a+4}\to9$,
+so any function on that domain with the same interpolated values and
+continuous at nine takes this value there. This uniqueness at nine
+needs no hypothesis elsewhere on continuity. The unconditional
+theorem is \texttt{DyadicNine.zetaTwoNine\_irrational}.
+
+\segm{One determinant}
+If a rational $r$ maps to this value, take $c=r/2$ in $\Q$.
+For every $d\ge16$, \texttt{Selection.rows} fixes one selection
+satisfying the rank, span, order and count conditions of
+\S\ref{sec:rows}. Call the resulting rational determinant $D_d$.
+Ordering either index set can change its sign without changing any of
+the following estimates. The formal proof has no need to choose new
+rows when passing to favorable degrees.
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Conclusion & Degrees & In \texttt{Selection}\\
+\midrule
+$D_d\ne0$ & $d\ge16$ & \texttt{det\_ne}\\
+$v_2(D_d)\ge143.119d^2$ & $d\ge10^8$ & \texttt{dyadic} (eventual)\\
+$\sum_{p\ {\rm odd}}-v_p(D_d)\log p\le60.38d^2$
+ & arbitrarily large & \texttt{often\_odd}\\
+$\log|D_d|\le38.70d^2$ & all sufficiently large & \texttt{arch}\\
+\bottomrule
+\end{tabular}
+\end{center}
+Only the second estimate uses the assumed value of $c$ in $\Q_2$.
+Its threshold follows from \texttt{DyadicDet.numerical} with
+\texttt{LocalExpansion.exists\_data}.
+The third includes odd primes in the numerator with a negative sign.
+Choose a degree satisfying it beyond all other thresholds. The product
+formula for this same nonzero rational number and $\log 2\ge0.693$ give
+\[
+ \frac{\log|D_d|}{d^2}\ \ge\
+    143.119\cdot0.693-60.38=38.801467>38.70.
+\]
+\begin{center}
+\includegraphics[width=.96\linewidth]{margin.pdf}
+\end{center}
+The decimals in this comparison are exact rationals. No bound on
+the first favorable degree is required. The formal proof proves
+neither a prescribed threshold for the ordinary estimate nor a
+claim about the real value $\zeta(9)$.
+
+\clearpage
+\subsection{Cyclicity in formal Laurent series}
+Use $q=r^2$, $\theta=(r/2)\dd/\dd r$, $J=j(q)$, $T=J(J-1728)$,
+$M_0=\theta J$, $H_*=T/M_0$, $B_*=M_0^4$,
+$\partial=\theta/M_0$ and $\delta=H_*\theta$. Write
+$F=\Q(J)\subset L=\Q((r))$ and $E=F(X_0)$ with $Z(X_0)=J$
+for the degree-three cover. The embeddings $\sigma_0,\sigma_1,\sigma_2$
+send $X_0$ to $x(q),\lambda_+,\lambda_-$ in that order.
+Rational coefficients suffice to prove the rank used here.
+
+\segm{A transcendental coordinate}
+Put $u=(\partial M_0)/M_0$ and $z=Tu/2$. The modular identities give
+\[
+ T^2(2\partial u+u^2)=W,\qquad
+ W=-\tfrac89(J-1728)^2-\tfrac34J^2+\tfrac{23}{36}T.
+\]
+If $u$ had monic minimal polynomial $P$ of degree $m$, the derivation
+$\partial_{\rm coeff}+(W/T^2-X^2)\frac{\dd}{2\dd X}$ would send $P$
+to $(-mX/2+b)P$ for some $b\in F$, by evaluation and degree.
+Write $P(u+X)=a_1X+a_2X^2+\cdots$. Equating the first two coefficients
+after translation and using $a_1\ne0$ by separability gives
+$\theta(a_2/(M_0a_1))=(1-m)/2$. A Laurent Euler derivative has zero
+constant term, forcing $m=1$.
+
+Now write $Tu=A/B$ in lowest terms and $n=\deg B$. Clearing the equation gives
+\[
+ A(A-2TB')=B\{BW+2((2J-1728)A-TA')\}.
+\]
+Primes here mean $\dd/\dd J$. Comparing degree $2h+2$ for
+$h=\max(n,\deg A-1)$ gives $([J^{h+1}]A-[J^h]B)^2=0$. Hence $h=n$
+and the two leading coefficients agree. By coprimality
+$P_1=(A-2TB')/B$ is a polynomial of degree at most one with
+slope $1-2n$. At $J=0,1728$ the denominator is nonzero since $B$
+divides $A-2TB'$ and is coprime to $A$. The equation gives
+\[
+ P_1(0)\in\{-1152,-2304\},\qquad P_1(1728)\in\{864,2592\}.
+\]
+This requires slope at least $7/6$. Thus $u$, and therefore $z$, is
+transcendental over $F$.
+
+\segm{Nine coordinates}
+Set $a=2J-1728$, $C=W/4$, $g=T^9f(X_0)/8!$. On
+$E\oplus F[X]_{<9}$ use $Y=(0,1)$ and
+\[
+ \nabla(e,p)=(\delta e+([X^8]p)g,Ap),\qquad
+ Ap=\delta_{\rm coeff}p+(C+aX-X^2)p'+8Xp .
+\]
+Here $p'$ differentiates in $X$. The logarithm coordinates are
+\[
+ Q_i(p)=\frac{B_*H_*^i}{i!\,8^{\underline i}}p^{(i)}(z),\qquad
+ Q_i(Ap)=H_*(\theta Q_i(p)+Q_{i-1}(p)),\qquad Q_{-1}=0 .
+\]
+They are triangular on monomials. Any stable subspace with nonzero jet
+projection has a vector with $Q_0\ne0$ by transcendence. In the
+$L$-span of its jet images normalize that coordinate to one. Apply
+the displayed operator divided by $H_*$. The first coordinate becomes
+zero and the next is $1+\theta w\ne0$. The Leibniz rule gives stability
+after scalar extension. Repeating produces nine independent images,
+so the projection is onto already over $F$.
+
+\clearpage
+\subsection{The cubic part and finite windows}
+\segm{Two obstructions}
+Let $U$ be such a stable subspace, $U_0=U\cap E$ and
+$\tau=\Tr_{E/F}/3$. Consider the two maps
+$\phi(e)=\sigma_0(\tau e)$ and $\phi(e)=\sigma_0(e-\tau e)$.
+Both commute with $\delta$ since differentiation commutes with all
+three embeddings. If $\phi$ kills $U_0$, the rule
+$\ell(p)=\phi(e)$ for any lift $(e,p)\in U$ is well defined and
+$F$-linear. Stability gives
+$\ell(Ap)=\delta\ell(p)+([X^8]p)\phi(g)$.
+Extend $\ell$ by scalars and set $y=\ell((X-z)^8)$. Since
+$\delta z=C+az-z^2$, $\delta B_*=8zB_*$ and
+$\delta H_*=(a-2z)H_*$, the nine monomial equations give
+\[
+ \delta y=8(a-z)y-\phi(g),\qquad
+ \theta\!\left(\frac{-y}{B_*H_*^8}\right)=\frac{\phi(g)}{B_*H_*^9}.
+\]
+The three values of $8!\,\sigma_i(g)/(B_*H_*^9)$ have constant
+terms $0,-31/8192,-31/8192$ by the three forcing equations.
+The right side thus has constant term $-31/(12288\cdot8!)$ or
+$31/(12288\cdot8!)$. Both contradict the Euler derivative identity.
+
+Consequently $U_0$ contains $e$ with both projections nonzero
+(add the two witnesses if necessary). Put $t=e/\tau e$,
+$w=\delta t$. Then $\tau t=1$, and $w$ has trace zero and is nonzero
+since $\sigma_0(t)$ cannot be a Laurent constant. If $\delta w/w\in F$,
+$\sigma_1(w)/\sigma_0(w)$ would be constant. The involution $r\mapsto-r$
+would give $\sigma_1(w)=\sigma_2(w)$, forcing $w\in F$ since a
+non-base element generates a cubic field. This contradicts its trace.
+Thus $t,w,\delta w$ span $E$. It follows that $U$ is the whole space.
+For any vector with nonzero jet part its first twelve iterates are
+independent, since a first dependence would make their shorter span stable.
+
+\segm{An extra map only for rank}
+Suppose a nonzero rational column combination $v$ vanishes in the
+eleven windows. It is nonzero as a vector by the cubic basis and
+the triangular jet orbit. The first algebraic minor excludes $v\in E$.
+In the raw basis the determinant of $\nabla^n v$ for $0\le n<12$
+is a nonzero polynomial in $J$. Indeed $\delta J=T$ and the
+cubic relation puts $X_0^{-1}$ in the polynomial lattice. The formulas
+for $\delta X_0$ and $g$ preserve the lattice as in \S\ref{sec:rows}.
+Its $r$-order is at most zero.
+
+Add $W_1(e,p)=\sigma_1(e)$ to the eleven maps. The cubic Vandermonde
+has order $-3$ and the jet diagonal orders are $-8-2i$.
+Thus the transformed determinant has order at most $-147$.
+At step $n$ the eleven orders are bounded below by
+$2(a_0+l_0),2(a_0+l_1)-1,2(a_0+h_i)$, respectively, less $2n$.
+The extra order is at least $2a_0-2-2n$ since only algebraic columns
+contribute initially and $W_1\nabla-\delta W_1$ equals $H_*Q_8$
+times a power series by the plus forcing equation. With
+$N'=l_0+l_1+\sum_i h_i$ the resulting lower bound is
+$2N'-24d-399$. Hence $N'\le12d+126$, whereas the lengths give
+$N'\ge12d+133$. The selection itself still uses eleven windows.
+
+\clearpage
+\subsection{A finite trace at two}
+Use the notation of the trace calculation, with $c$ rational as assumed.
+Let $b=d+12$, $s=256x$, $I=j/256$ and $g_m=256^{-m}b_m$.
+The unit-disc estimate $v_2(b_m)\to+\infty$ and the initial value
+$v_2(b_0)=-5$ enter the proof of the tail bound. Everything needed
+for an individual determinant after that bound uses finite polynomials.
+
+\segm{Two recurrences}
+The three reciprocals of $256$ times the roots of the cover are
+$s^{-1},u=16x(r),v=16x(-r)$. Thus $u+v=s(3+s)$ and $uv=-s$.
+The identity
+\[
+ (1+u)^2u^m+(1+v)^2v^m=(1+s)^2P_m(s)
+\]
+follows by expanding the first two terms and using
+\[
+ P_0=2+4s+s^2,\quad P_1=7s+14s^2+7s^3+s^4,\quad
+ P_{m+2}=s((3+s)P_{m+1}+P_m).
+\]
+If $S_m$ sums all three $m$th powers, put $R_m=S_m+2S_{m+1}+S_{m+2}$.
+The cubic gives $S_{m+3}=(I-3)S_{m+2}-3S_{m+1}-S_m$ starting from
+$3,I-3,(I-3)^2-6$. In particular $R_m\in\Z[I]$ has degree at most $m+2$.
+Use the finite trace
+\[
+ F_N(j)=T^2\sum_{m=0}^N16^m g_m R_m(j/256),\qquad
+ C_N(x)=T^2(1+1/s)^2\sum_{m=0}^N g_m(16/s)^m.
+\]
+The difference $F_N(Z)-C_N$ is the sum from the other two sheets.
+At $x=x(q)$ each companion term agrees with $M_0^4K(\pm r)$ up to
+an error of order at least $N-7$ in $r$, by the coordinate identities
+and the omitted tail starting in degree $N+1$. Since
+$K(r)+K(-r)=2K(q)$, dividing by $2T^2(1+s)^2$ gives agreement
+with $g(s)$ through $s^n$ for $N=2n$. Hence
+\[
+ b_n=\sum_{m=0}^{2n}2^{8n-4m-1}([s^n]P_m)b_m .
+\]
+The last multiplier is one and the others vanish for $n>2m+2$.
+The tail estimate gives $v_2(g_m)\ge4m+4-\Lambda_m$ where
+$\Lambda_m=\lfloor\log_2((m+2)^9)\rfloor$. Thus the coefficients of
+$F_N$ have valuation at least $-12-\Lambda_N$, since
+$8m+4-\Lambda_m-8(m+2)=-12-\Lambda_m$.
+
+\segm{One cutoff for all columns}
+Take $N=20b$ and $p=j^k\delta^i F_N$ for each jet. The bound survives
+both operations. After the shifts and derivatives the errors have
+order at least $18d+218$, beyond both windows. Let $P$ be the part
+of $p(Z)$ through $x^{2b}$, and put $V=j^k\delta^i C_N$.
+The cubic correction $(P-V)/2$ has upper support bound $2b$.
+For the lower bound use cancellation. On the first sheet
+$(p(Z)-V)/2$ agrees with the jet through the required orders,
+so there are no powers below $x^{-d-11}$ since $x(q)=q+O(q^2)$.
+The discarded high part starts at $x^{2b+1}$. Thus the correction
+lies in the algebraic span by \eqref{eq:algebraic}. Subtracting
+it leaves the high part divided by two at the first cusp, and
+$(\sigma_1 P-\sigma_2 P)/2$ at the other, through the required orders.
+The sign reverses because the algebraic evaluation there is
+$\sigma_2-\sigma_1$. Both sets of rows use the same coefficients of
+$p$. The formal argument needs no separate assertion of analytic
+continuation on an annulus.
+
+\clearpage
+\subsection{The three estimates and their scope}
+\segm{Dyadic loss}
+Apply the two triangular expansions of \S\ref{sec:two} using the union of
+the supports of the finite polynomials. Alternation forces distinct
+source indices across both cusps. With $a,o$ retained cusp counts
+after removing the initial $3b$ rows, the resulting lower bound on
+$v_2(D_d)$ is
+\[
+ 24b(b-1)+4\big(a^2+o^2+(a+o)^2\big)+(24b+3)a-(8+\Lambda_N)(a+o).
+\]
+Here $3d\le2a+262$, $11d\le5o+475$, $a+o\le9d$. For $d\ge10^8$,
+$\Lambda_N\le54+9\lfloor\log_2 d\rfloor$ and
+$1000(20000+9(8+\Lambda_N))\le d$.
+Completing squares at $a=1.5d$, $o=2.2d$, $a+o=3.7d$
+gives the coefficient $143.119$ in \texttt{DyadicDetBound}.
+
+\segm{Odd primes}
+The formal row decomposition in \texttt{HassePairRows} uses
+$p\ge11$ and $\max(l_0-1,2l_1-3)<p^2$. Set
+$\epsilon=v_p(\operatorname{den} c)$ on first-cusp rows with
+$h_0\le k<l_0$, and zero elsewhere. After multiplying an original
+row $R$ by its denominator correction $p^\epsilon$, remove covered
+terms. The difference $R'-p^\epsilon R$ lies in the span of retained
+homogeneous rows, hence vanishes on the algebraic columns. For
+uncovered terms, index $m=0$ or $p\nmid m$ receives grade nine.
+For $m=pt>0$ keep the whole term in grades $n$ through eight, even
+when its scalar is integral. Indeed $p^9L_c(pt)$ is integral at $p$,
+where $L_c(m)$ denotes the coefficient of $K$ at $q^m$.
+In $p^9R'$ at $t=1$ the scalars for the two cusps are
+$p^\epsilon(1+p^9)$ and $2^{-n}(1+p^9)$, multiplying the same
+graded parts of $p^nQ_n[i]$ at the common source offset $i$.
+Proportionality is enough for the alternating cancellation.
+The small primes and the denominator of the fixed $c$ are accounted
+for in \texttt{OddRanges}. Averaging gives the frequent signed bound.
+
+\segm{Ordinary absolute value}
+The modular coordinate and the Laurent evaluations must agree for
+all eleven row families. \texttt{OrdinaryBound} supplies one $J$ for
+the orbit criterion, the sixteen ordered circle energies and the
+row series. The pole-cleared series has coefficient $n$ equal to the
+row at offset $n$. The odd series includes the factor $r$ before
+passing to $q=r^2$. Finite principal parts and convergence on an
+intermediate circle justify the differentiated series. The formal
+identity $T/M_0=-E_4E_6/\Delta$ cancels the apparent internal poles
+before evaluation.
+
+The node estimate uses $\log\max(e^{-A},|z-w|)$. Diffuse measures and
+integrability of the logarithm permit one finite $A$ with average
+excess at most $0.001$ for every ordered pair. Integer cuts
+$\lfloor md/20\rfloor+13$ for $m=10,20,40$ give a normalized upper
+bound tending to $U+12\cdot0.001<38.70$, using $U<38.68$.
+This is a limit of upper bounds, with no convergence assumption on
+the normalized log determinants.
+
+\segm{Verification boundary}
+The root file \texttt{DyadicNine.lean} combines these estimates.
+Its four exported theorems use only \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}. The repository gives
+the build commands in \texttt{README.md} and records the checks in
+\texttt{verification/STATUS.md}. The stronger intermediate estimates
+in the main text belong to the written argument.
+
+\end{document}

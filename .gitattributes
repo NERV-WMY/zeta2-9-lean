@@ -1,0 +1,8 @@
+# Keep the bytes of the checked sources and dependency pins intact.
+* text=auto eol=lf
+*.lean -text
+lean-toolchain -text
+lakefile.toml -text
+lake-manifest.json -text
+verification/final-axioms.txt -text
+*.pdf binary
